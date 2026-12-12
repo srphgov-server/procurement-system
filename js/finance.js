@@ -172,6 +172,7 @@ const FinanceState = {
   reportQuarter: 3,
   reportYear: '2026',
   onlyActiveRows: false,
+  kpiFilter: 'all',
   tableSearch: '',
   lastSavedKey: null,
   initialized: false
@@ -932,6 +933,76 @@ window.jumpFinanceToToday = function() {
   setFinanceReportPeriod('day');
 };
 
+window.setFinanceKpiFilter = function(filterKey, explicitSet = false) {
+  const normalized = filterKey || 'all';
+  if (!explicitSet && normalized !== 'all' && FinanceState.kpiFilter === normalized) {
+    FinanceState.kpiFilter = 'all';
+  } else {
+    FinanceState.kpiFilter = normalized;
+  }
+  updateFinanceKpiCardActiveState();
+  renderFinancePreviewTable();
+};
+
+window.handleFinanceKpiKeydown = function(event, filterKey) {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    setFinanceKpiFilter(filterKey);
+  }
+};
+
+function updateFinanceKpiCardActiveState() {
+  const cardMap = {
+    all: 'finKpiCardTotal',
+    nssf: 'finKpiCardNssf',
+    hef: 'finKpiCardHef',
+    direct_acleda: 'finKpiCardDirectAcleda',
+    exempted: 'finKpiCardExempted'
+  };
+  Object.entries(cardMap).forEach(([key, cardId]) => {
+    const el = document.getElementById(cardId);
+    if (el) el.classList.toggle('active-filter', FinanceState.kpiFilter === key);
+  });
+
+  // Highlight matching revenue column headers
+  const kpi = FinanceState.kpiFilter;
+  const colHighlightMap = {
+    finThNssf: kpi === 'nssf',
+    finThHef: kpi === 'hef',
+    finThDirect: kpi === 'direct_acleda',
+    finThAcleda: kpi === 'direct_acleda',
+    finThExempted: kpi === 'exempted'
+  };
+  Object.entries(colHighlightMap).forEach(([thId, active]) => {
+    const th = document.getElementById(thId);
+    if (th) th.classList.toggle('fin-col-highlight', active);
+  });
+
+  // Render active filter indicator pill
+  const statusWrap = document.getElementById('finKpiFilterStatusWrap');
+  if (statusWrap) {
+    if (kpi === 'all') {
+      statusWrap.innerHTML = '';
+    } else {
+      const labelMap = {
+        nssf: typeof t === 'function' ? t('financeKpiFilterNssf') : 'Filtered: NSSF Revenue (> 0)',
+        hef: typeof t === 'function' ? t('financeKpiFilterHef') : 'Filtered: HEF Revenue (> 0)',
+        direct_acleda: typeof t === 'function' ? t('financeKpiFilterDirectAcleda') : 'Filtered: Direct Cash / ACLEDA (> 0)',
+        exempted: typeof t === 'function' ? t('financeKpiFilterExempted') : 'Filtered: Exempted Revenue (> 0)'
+      };
+      const resetText = typeof t === 'function' ? t('financeClearKpiFilter') : 'Reset KPI Filter';
+      statusWrap.innerHTML = `
+        <span class="fin-kpi-filter-pill">
+          <span>${labelMap[kpi] || kpi}</span>
+          <button type="button" class="btn btn-sm p-0 border-0 bg-transparent text-primary fw-bold" onclick="setFinanceKpiFilter('all', true)" title="${resetText}" style="line-height:1;">
+            ✕
+          </button>
+        </span>
+      `;
+    }
+  }
+}
+
 function renderFinanceView() {
   initFinanceModule();
   // Ensure active period pill & filter wrap state match
@@ -943,6 +1014,7 @@ function renderFinanceView() {
     if (wrap) wrap.style.display = p === FinanceState.reportPeriod ? 'inline-flex' : 'none';
   });
 
+  updateFinanceKpiCardActiveState();
   renderFinanceKPIs();
   renderFinancePreviewTable();
   renderFinanceSignOff();
@@ -998,6 +1070,16 @@ function renderFinancePreviewTable() {
   }
 
   let visibleRows = rows;
+  const kpi = FinanceState.kpiFilter || 'all';
+  if (kpi === 'nssf') {
+    visibleRows = visibleRows.filter(r => r.nssf > 0);
+  } else if (kpi === 'hef') {
+    visibleRows = visibleRows.filter(r => r.hef > 0);
+  } else if (kpi === 'direct_acleda') {
+    visibleRows = visibleRows.filter(r => (r.directCash + r.acleda) > 0);
+  } else if (kpi === 'exempted') {
+    visibleRows = visibleRows.filter(r => r.exempted > 0);
+  }
   if (FinanceState.onlyActiveRows) {
     visibleRows = visibleRows.filter(r => r.total1to5 > 0 || r.entryCount > 0);
   }
@@ -1009,12 +1091,35 @@ function renderFinancePreviewTable() {
     );
   }
 
+  const isFiltered = kpi !== 'all' || FinanceState.onlyActiveRows || Boolean(FinanceState.tableSearch);
+  const displayTotals = {
+    nssf: 0,
+    hef: 0,
+    directCash: 0,
+    acleda: 0,
+    exempted: 0,
+    total1to4: 0,
+    total1to5: 0,
+    activeCount: 0
+  };
+  visibleRows.forEach(r => {
+    displayTotals.nssf += r.nssf;
+    displayTotals.hef += r.hef;
+    displayTotals.directCash += r.directCash;
+    displayTotals.acleda += r.acleda;
+    displayTotals.exempted += r.exempted;
+    displayTotals.total1to4 += r.total1to4;
+    displayTotals.total1to5 += r.total1to5;
+    if (r.total1to5 > 0 || r.entryCount > 0) displayTotals.activeCount += 1;
+  });
+
   if (visibleRows.length === 0) {
     tbody.innerHTML = `
       <tr>
         <td colspan="9" class="text-center py-4 text-muted">
           <span class="material-symbols-outlined d-block mb-1" style="font-size:32px; color:#94a3b8;">receipt_long</span>
-          No revenue entries recorded for this period yet. Click <strong>"+ New Entry"</strong> to log revenue.
+          <div>No matching service revenue records for this period/filter.</div>
+          ${isFiltered ? `<button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="resetFinancePreviewFilters()">Show All 36 Services</button>` : `<div>Click <strong>"+ New Entry"</strong> to log revenue.</div>`}
         </td>
       </tr>
     `;
@@ -1034,11 +1139,11 @@ function renderFinancePreviewTable() {
             <div class="fw-semibold text-dark" style="line-height:1.3;">${r.nameKh}</div>
             <div class="text-muted" style="font-size:11px;">${r.nameEn}${r.entryCount > 1 ? ` <span class="badge bg-info-subtle text-info-emphasis ms-1">${r.entryCount} entries</span>` : ''}</div>
           </td>
-          <td class="text-end font-monospace">${formatKHRCell(r.nssf)}</td>
-          <td class="text-end font-monospace">${formatKHRCell(r.hef)}</td>
-          <td class="text-end font-monospace">${formatKHRCell(r.directCash)}</td>
-          <td class="text-end font-monospace">${formatKHRCell(r.acleda)}</td>
-          <td class="text-end font-monospace">${formatKHRCell(r.exempted)}</td>
+          <td class="text-end font-monospace ${kpi === 'nssf' ? 'fin-col-highlight' : ''}">${formatKHRCell(r.nssf)}</td>
+          <td class="text-end font-monospace ${kpi === 'hef' ? 'fin-col-highlight' : ''}">${formatKHRCell(r.hef)}</td>
+          <td class="text-end font-monospace ${kpi === 'direct_acleda' ? 'fin-col-highlight' : ''}">${formatKHRCell(r.directCash)}</td>
+          <td class="text-end font-monospace ${kpi === 'direct_acleda' ? 'fin-col-highlight' : ''}">${formatKHRCell(r.acleda)}</td>
+          <td class="text-end font-monospace ${kpi === 'exempted' ? 'fin-col-highlight' : ''}">${formatKHRCell(r.exempted)}</td>
           <td class="text-end font-monospace fw-bold fin-total-col">${formatKHRCell(r.total1to5)}</td>
           <td class="text-center" onclick="event.stopPropagation()">
             <div class="btn-group btn-group-sm">
@@ -1057,26 +1162,43 @@ function renderFinancePreviewTable() {
     }).join('');
   }
 
+  const totalLabel = isFiltered
+    ? `Filtered Total (${visibleRows.length} of 36 Services)`
+    : `Total (${totals.activeServicesCount}/36 Active Services)`;
+
   tfoot.innerHTML = `
     <tr class="fin-grand-total-row">
-      <td colspan="2" class="text-end fw-bold">Total (${totals.activeServicesCount}/36 Active Services)</td>
-      <td class="text-end font-monospace fw-bold">${formatKHR(totals.nssf)}</td>
-      <td class="text-end font-monospace fw-bold">${formatKHR(totals.hef)}</td>
-      <td class="text-end font-monospace fw-bold">${formatKHR(totals.directCash)}</td>
-      <td class="text-end font-monospace fw-bold">${formatKHR(totals.acleda)}</td>
-      <td class="text-end font-monospace fw-bold">${formatKHR(totals.exempted)}</td>
-      <td class="text-end font-monospace fw-bold fin-total-col">${formatKHR(totals.total1to5)}</td>
+      <td colspan="2" class="text-end fw-bold">${totalLabel}</td>
+      <td class="text-end font-monospace fw-bold ${kpi === 'nssf' ? 'fin-col-highlight' : ''}">${formatKHR(displayTotals.nssf)}</td>
+      <td class="text-end font-monospace fw-bold ${kpi === 'hef' ? 'fin-col-highlight' : ''}">${formatKHR(displayTotals.hef)}</td>
+      <td class="text-end font-monospace fw-bold ${kpi === 'direct_acleda' ? 'fin-col-highlight' : ''}">${formatKHR(displayTotals.directCash)}</td>
+      <td class="text-end font-monospace fw-bold ${kpi === 'direct_acleda' ? 'fin-col-highlight' : ''}">${formatKHR(displayTotals.acleda)}</td>
+      <td class="text-end font-monospace fw-bold ${kpi === 'exempted' ? 'fin-col-highlight' : ''}">${formatKHR(displayTotals.exempted)}</td>
+      <td class="text-end font-monospace fw-bold fin-total-col">${formatKHR(displayTotals.total1to5)}</td>
       <td class="text-center small text-muted">Auto</td>
     </tr>
     <tr class="table-light" style="font-size:11.5px;">
       <td colspan="9" class="text-end text-secondary py-1 px-3">
-        Net Collectible Revenue (Cols 1–4 excl. Exempted): <strong class="text-dark font-monospace">${formatKHR(totals.total1to4)} KHR</strong>
-        &nbsp;|&nbsp; Exempted Waivers (Col 5): <strong class="text-dark font-monospace">${formatKHR(totals.exempted)} KHR</strong>
-        &nbsp;|&nbsp; Auto-Sum All 5 Categories (Cols 1–5): <strong class="text-primary font-monospace">${formatKHR(totals.total1to5)} KHR</strong>
+        ${isFiltered ? `Full Period Grand Total (1–5): <strong class="text-secondary font-monospace">${formatKHR(totals.total1to5)} KHR</strong> &nbsp;|&nbsp; ` : ''}
+        Net Collectible Revenue (Cols 1–4 excl. Exempted): <strong class="text-dark font-monospace">${formatKHR(displayTotals.total1to4)} KHR</strong>
+        &nbsp;|&nbsp; Exempted Waivers (Col 5): <strong class="text-dark font-monospace">${formatKHR(displayTotals.exempted)} KHR</strong>
+        &nbsp;|&nbsp; Auto-Sum All 5 Categories (Cols 1–5): <strong class="text-primary font-monospace">${formatKHR(displayTotals.total1to5)} KHR</strong>
       </td>
     </tr>
   `;
 }
+
+window.resetFinancePreviewFilters = function() {
+  FinanceState.kpiFilter = 'all';
+  FinanceState.onlyActiveRows = false;
+  FinanceState.tableSearch = '';
+  const onlyActiveCheck = document.getElementById('finOnlyActiveCheck');
+  if (onlyActiveCheck) onlyActiveCheck.checked = false;
+  const tableSearch = document.getElementById('finTableSearchInput');
+  if (tableSearch) tableSearch.value = '';
+  updateFinanceKpiCardActiveState();
+  renderFinancePreviewTable();
+};
 
 window.onFinanceTableRowClick = function(serviceNo) {
   if (FinanceState.reportPeriod === 'day') {
