@@ -380,7 +380,26 @@ const i18n = {
     financeKpiFilterHef: "Filtered: HEF Revenue (> 0)",
     financeKpiFilterDirectAcleda: "Filtered: Direct Cash / ACLEDA (> 0)",
     financeKpiFilterExempted: "Filtered: Exempted Revenue (> 0)",
-    financeClearKpiFilter: "Reset KPI Filter"
+    financeClearKpiFilter: "Reset KPI Filter",
+
+    // Finance Income & Expenditure Report Feature
+    navFinanceExpenditure: "Income & Expenditure",
+    financeExpPageTitle: "Hospital Income & Expenditure Report",
+    financeExpPageSubtitle: "Synced Revenue, Statutory 60% / National Treasury Allocations & 39% Service Quality Expenditure (KHR)",
+    financeExpPeriodMonth: "Month (ខែ)",
+    financeExpPeriodQuarter: "Quarter (ត្រីមាស)",
+    financeExpPeriodSemester: "Semester (ឆមាស)",
+    financeExpPeriodYear: "Year (ឆ្នាំ)",
+    financeExpOpeningLabel: "Opening Balance (សមតុល្យដើមគ្រា)",
+    financeExpBtnSave: "Save Expenditure",
+    financeExpBtnReset39: "Clear 39% Inputs",
+    financeExpBtnViewRev: "Open Revenue (Report 1)",
+    financeExpSectionRevTitle: "ចំណូល (Revenue — Auto-Synced from User-Fee Report 1)",
+    financeExpSectionStatTitle: "ខ្ទង់ ៦០% & ថវិកាជាតិ (Auto-Calculated Statutory Shares)",
+    financeExpSection39Title: "៣៩% សម្រាប់ជំនួយបង្កើនគុណភាពសេវា (39% Operational Spending)",
+    financeExpSubtotal39: "សរុបខ្ទង់ ៣៩% (39% Subtotal)",
+    financeExpTotalExpense: "សរុបចំណាយ (Total Expenditure)",
+    financeExpClosingBalance: "សមតុល្យចុងគ្រា (Closing Balance)"
   },
 
   kh: {
@@ -763,6 +782,25 @@ const i18n = {
     financeKpiFilterHef: "តម្រង៖ ចំណូល ម.និធិសមធម៌ (> 0)",
     financeKpiFilterDirectAcleda: "តម្រង៖ អ្នកជំងឺផ្ទាល់ / អេស៊ីលីដា (> 0)",
     financeKpiFilterExempted: "តម្រង៖ ចំណូលលើកលែង (> 0)",
-    financeClearKpiFilter: "បង្ហាញទាំងអស់"
+    financeClearKpiFilter: "បង្ហាញទាំងអស់",
+
+    // Finance Income & Expenditure Report Feature
+    navFinanceExpenditure: "ចំណូល-ចំណាយ ហិរញ្ញប្បទាន",
+    financeExpPageTitle: "របាយការណ៍ចំណូល-ចំណាយ ហិរញ្ញប្បទាន",
+    financeExpPageSubtitle: "ទាញចំណូលស្វ័យប្រវត្តិ គណនាខ្ទង់ ៦០% / ថវិកាជាតិ និងបញ្ចូលចំណាយ ៣៩% តាម ខែ ត្រីមាស ឆមាស ឆ្នាំ (រៀល)",
+    financeExpPeriodMonth: "ប្រចាំខែ",
+    financeExpPeriodQuarter: "ប្រចាំត្រីមាស",
+    financeExpPeriodSemester: "ប្រចាំឆមាស",
+    financeExpPeriodYear: "ប្រចាំឆ្នាំ",
+    financeExpOpeningLabel: "សមតុល្យដើមគ្រា (Opening Balance)",
+    financeExpBtnSave: "រក្សាទុកចំណាយ",
+    financeExpBtnReset39: "សម្អាតខ្ទង់ ៣៩%",
+    financeExpBtnViewRev: "បើករបាយការណ៍ចំណូល",
+    financeExpSectionRevTitle: "ចំណូល (ទាញយកស្វ័យប្រវត្តិពីរបាយការណ៍ចំណូល ១)",
+    financeExpSectionStatTitle: "ការចំណាយខ្ទង់ ៦០% & ការបង់ចូលថវិកាជាតិ (គណនាស្វ័យប្រវត្តិ)",
+    financeExpSection39Title: "៣៩% សម្រាប់ជំនួយបង្កើនគុណភាពសេវា (បញ្ចូលចំណាយជាក់ស្តែង ១–៩)",
+    financeExpSubtotal39: "សរុបខ្ទង់ ៣៩% (39% Subtotal)",
+    financeExpTotalExpense: "សរុបចំណាយ (Total Expenditure)",
+    financeExpClosingBalance: "សមតុល្យ (Closing Balance)"
   }
 };
