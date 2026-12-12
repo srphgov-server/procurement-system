@@ -374,7 +374,13 @@ const i18n = {
     financeKpiDirectAcleda: "Direct Cash + ACLEDA",
     financeKpiExempted: "Exempted & Active Units",
     financeLedgerTitle: "Service Transaction Ledger",
-    financeA4ModalTitle: "Official A4 Revenue Report Preview"
+    financeA4ModalTitle: "Official A4 Revenue Report Preview",
+    financeKpiFilterAll: "All Services",
+    financeKpiFilterNssf: "Filtered: NSSF Revenue (> 0)",
+    financeKpiFilterHef: "Filtered: HEF Revenue (> 0)",
+    financeKpiFilterDirectAcleda: "Filtered: Direct Cash / ACLEDA (> 0)",
+    financeKpiFilterExempted: "Filtered: Exempted Revenue (> 0)",
+    financeClearKpiFilter: "Reset KPI Filter"
   },
 
   kh: {
@@ -751,6 +757,12 @@ const i18n = {
     financeKpiDirectAcleda: "អ្នកជំងឺផ្ទាល់ + អេស៊ីលីដា",
     financeKpiExempted: "ចំណូលលើកលែង & ចំនួនផ្នែក",
     financeLedgerTitle: "ប្រវត្តិប្រតិបត្តិការតាមផ្នែក",
-    financeA4ModalTitle: "ទម្រង់របាយការណ៍ផ្លូវការ A4 មុនបោះពុម្ព"
+    financeA4ModalTitle: "ទម្រង់របាយការណ៍ផ្លូវការ A4 មុនបោះពុម្ព",
+    financeKpiFilterAll: "សេវាទាំងអស់ (៣៦)",
+    financeKpiFilterNssf: "តម្រង៖ ចំណូល ប.ស.ស (> 0)",
+    financeKpiFilterHef: "តម្រង៖ ចំណូល ម.និធិសមធម៌ (> 0)",
+    financeKpiFilterDirectAcleda: "តម្រង៖ អ្នកជំងឺផ្ទាល់ / អេស៊ីលីដា (> 0)",
+    financeKpiFilterExempted: "តម្រង៖ ចំណូលលើកលែង (> 0)",
+    financeClearKpiFilter: "បង្ហាញទាំងអស់"
   }
 };
