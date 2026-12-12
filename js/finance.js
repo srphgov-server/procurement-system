@@ -5,7 +5,9 @@
 
 const FINANCE_STORAGE_KEYS = {
   ENTRIES: 'procureflow_finance_entries_v1',
-  APPROVALS: 'procureflow_finance_approvals_v1'
+  APPROVALS: 'procureflow_finance_approvals_v1',
+  Q2_SEED_FLAG: 'procureflow_finance_q2_seeded_v1',
+  EXPENSES: 'procureflow_finance_expenses_v1'
 };
 
 // Exact 36 Hospital Units / Services from Official Hospital User-Fee Report
@@ -90,6 +92,18 @@ const DEFAULT_FINANCE_ENTRIES = [
   { id: 'FIN-20260929-36', date: '2026-09-29', serviceNo: 36, nssf: 0,        hef: 0,         directCash: 3500000,   acleda: 0,         exempted: 0,        note: 'Sep 2026 Batch', createdBy: 'Chenda Mom', updatedAt: '2026-10-08T08:38:00Z' }
 ];
 
+// Authentic Q2 2026 Hospital Revenue Seed Data (syncs directly to Income & Expenditure Report Q2 2026 without altering Sep 2026 Monthly Sheet)
+const DEFAULT_FINANCE_ENTRIES_Q2 = [
+  { id: 'FIN-20260430-01', date: '2026-04-30', serviceNo: 1,  nssf: 210000000, hef: 95000000,  directCash: 380000000, acleda: 210000000, exempted: 8500000,  note: 'Q2 2026 Apr Batch - Emergency', createdBy: 'Chenda Mom', updatedAt: '2026-07-05T08:00:00Z' },
+  { id: 'FIN-20260430-02', date: '2026-04-30', serviceNo: 2,  nssf: 185000000, hef: 82000000,  directCash: 165000000, acleda: 92000000,  exempted: 6200000,  note: 'Q2 2026 Apr Batch - Ortho', createdBy: 'Chenda Mom', updatedAt: '2026-07-05T08:05:00Z' },
+  { id: 'FIN-20260531-15', date: '2026-05-31', serviceNo: 15, nssf: 265000000, hef: 112000000, directCash: 240000000, acleda: 138000000, exempted: 7100000,  note: 'Q2 2026 May Batch - Maternity', createdBy: 'Chenda Mom', updatedAt: '2026-07-05T08:10:00Z' },
+  { id: 'FIN-20260531-17', date: '2026-05-31', serviceNo: 17, nssf: 198000000, hef: 124000000, directCash: 315000000, acleda: 265000000, exempted: 19500000, note: 'Q2 2026 May Batch - Operating Theater', createdBy: 'Chenda Mom', updatedAt: '2026-07-05T08:15:00Z' },
+  { id: 'FIN-20260531-19', date: '2026-05-31', serviceNo: 19, nssf: 45000000,  hef: 18000000,  directCash: 412000000, acleda: 285000000, exempted: 11000000, note: 'Q2 2026 May Batch - Laboratory', createdBy: 'Chenda Mom', updatedAt: '2026-07-05T08:20:00Z' },
+  { id: 'FIN-20260630-25', date: '2026-06-30', serviceNo: 25, nssf: 284000000, hef: 34000000,  directCash: 225000000, acleda: 288000000, exempted: 9800000,  note: 'Q2 2026 Jun Batch - CT Scan', createdBy: 'Chenda Mom', updatedAt: '2026-07-05T08:25:00Z' },
+  { id: 'FIN-20260630-33', date: '2026-06-30', serviceNo: 33, nssf: 220835000, hef: 235456000, directCash: 105353500, acleda: 54000000,  exempted: 12400000, note: 'Q2 2026 Jun Batch - General OPD', createdBy: 'Chenda Mom', updatedAt: '2026-07-05T08:30:00Z' },
+  { id: 'FIN-20260630-36', date: '2026-06-30', serviceNo: 36, nssf: 0,         hef: 0,         directCash: 10500000,  acleda: 0,         exempted: 0,        note: 'Q2 2026 Other Revenue', createdBy: 'Chenda Mom', updatedAt: '2026-07-05T08:35:00Z' }
+];
+
 const DEFAULT_FINANCE_APPROVALS = {
   'month:2026-09': {
     preparedBy: 'Chenda Mom (Finance & Accounting)',
@@ -105,17 +119,40 @@ const DEFAULT_FINANCE_APPROVALS = {
 
 // LocalStorage Data Layer for Finance
 const FinanceData = {
+  getAllDefaultEntries() {
+    return [...DEFAULT_FINANCE_ENTRIES_Q2, ...DEFAULT_FINANCE_ENTRIES];
+  },
+
   getEntries() {
     const raw = localStorage.getItem(FINANCE_STORAGE_KEYS.ENTRIES);
     if (!raw) {
-      this.saveEntries(DEFAULT_FINANCE_ENTRIES);
-      return JSON.parse(JSON.stringify(DEFAULT_FINANCE_ENTRIES));
+      const seeded = this.getAllDefaultEntries();
+      this.saveEntries(seeded);
+      localStorage.setItem(FINANCE_STORAGE_KEYS.Q2_SEED_FLAG, '1');
+      return JSON.parse(JSON.stringify(seeded));
     }
     try {
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(DEFAULT_FINANCE_ENTRIES));
+      if (!Array.isArray(parsed)) {
+        const seeded = this.getAllDefaultEntries();
+        this.saveEntries(seeded);
+        localStorage.setItem(FINANCE_STORAGE_KEYS.Q2_SEED_FLAG, '1');
+        return JSON.parse(JSON.stringify(seeded));
+      }
+      // One-time non-destructive merge of Q2 2026 entries for existing browsers
+      if (!localStorage.getItem(FINANCE_STORAGE_KEYS.Q2_SEED_FLAG)) {
+        const hasAnyQ2 = parsed.some(e => e && e.date >= '2026-04-01' && e.date <= '2026-06-30');
+        if (!hasAnyQ2) {
+          const merged = [...DEFAULT_FINANCE_ENTRIES_Q2, ...parsed];
+          this.saveEntries(merged);
+          localStorage.setItem(FINANCE_STORAGE_KEYS.Q2_SEED_FLAG, '1');
+          return JSON.parse(JSON.stringify(merged));
+        }
+        localStorage.setItem(FINANCE_STORAGE_KEYS.Q2_SEED_FLAG, '1');
+      }
+      return parsed;
     } catch (e) {
-      return JSON.parse(JSON.stringify(DEFAULT_FINANCE_ENTRIES));
+      return JSON.parse(JSON.stringify(this.getAllDefaultEntries()));
     }
   },
 
@@ -142,8 +179,9 @@ const FinanceData = {
   },
 
   resetToDefault() {
-    this.saveEntries(DEFAULT_FINANCE_ENTRIES);
+    this.saveEntries(this.getAllDefaultEntries());
     this.saveApprovals(DEFAULT_FINANCE_APPROVALS);
+    localStorage.setItem(FINANCE_STORAGE_KEYS.Q2_SEED_FLAG, '1');
   }
 };
 
@@ -270,25 +308,40 @@ function getFinancePeriodLabel(useKhmerDigits = false) {
   };
 }
 
-// Entry Filtering & Rollup Engine
-function getFinanceEntriesForActivePeriod() {
-  const entries = FinanceData.getEntries();
-  return entries.filter(e => {
+// Shared Period Filter Helper (reused by both Revenue Report and Income & Expenditure Report)
+function filterFinanceEntriesByPeriod(entries, periodType, params = {}) {
+  return (entries || []).filter(e => {
     if (!e || !e.date) return false;
-    if (FinanceState.reportPeriod === 'day') {
-      return e.date === FinanceState.reportDay;
+    if (periodType === 'day') {
+      return e.date === params.day;
     }
-    if (FinanceState.reportPeriod === 'month') {
-      return e.date.slice(0, 7) === FinanceState.reportMonth;
+    if (periodType === 'month') {
+      return e.date.slice(0, 7) === params.month;
     }
-    if (FinanceState.reportPeriod === 'quarter') {
+    if (periodType === 'quarter') {
       const meta = deriveFinanceDateMeta(e.date);
-      return meta.year === String(FinanceState.reportQuarterYear) && meta.quarter === Number(FinanceState.reportQuarter);
+      return meta.year === String(params.year) && meta.quarter === Number(params.quarter);
     }
-    if (FinanceState.reportPeriod === 'year') {
-      return e.date.slice(0, 4) === String(FinanceState.reportYear);
+    if (periodType === 'semester') {
+      const meta = deriveFinanceDateMeta(e.date);
+      const monthNum = parseInt(meta.month, 10);
+      const sem = monthNum <= 6 ? 1 : 2;
+      return meta.year === String(params.year) && sem === Number(params.semester);
+    }
+    if (periodType === 'year') {
+      return e.date.slice(0, 4) === String(params.year);
     }
     return true;
+  });
+}
+
+// Entry Filtering & Rollup Engine
+function getFinanceEntriesForActivePeriod() {
+  return filterFinanceEntriesByPeriod(FinanceData.getEntries(), FinanceState.reportPeriod, {
+    day: FinanceState.reportDay,
+    month: FinanceState.reportMonth,
+    quarter: FinanceState.reportQuarter,
+    year: FinanceState.reportPeriod === 'quarter' ? FinanceState.reportQuarterYear : FinanceState.reportYear
   });
 }
 
@@ -890,6 +943,9 @@ window.saveFinanceEntry = function(advanceNext = false) {
   }
 
   renderFinanceView();
+  if (typeof refreshFinanceExpenseFromRevenue === 'function') {
+    refreshFinanceExpenseFromRevenue();
+  }
 };
 
 // ============================================================================
@@ -908,6 +964,9 @@ window.setFinanceReportPeriod = function(period) {
   });
 
   renderFinanceView();
+  if (typeof refreshFinanceExpenseFromRevenue === 'function') {
+    refreshFinanceExpenseFromRevenue();
+  }
 };
 
 window.jumpFinanceToSep2026 = function() {
@@ -1326,6 +1385,9 @@ window.deleteFinanceEntryById = function(entryId, serviceNo) {
   FinanceData.saveEntries(entries);
   showToast('Revenue entry deleted.', 'info');
   renderFinanceView();
+  if (typeof refreshFinanceExpenseFromRevenue === 'function') {
+    refreshFinanceExpenseFromRevenue();
+  }
   openFinanceServiceLedger(serviceNo);
 };
 
@@ -1509,6 +1571,7 @@ window.exportFinanceToCSV = function() {
 };
 
 window.openFinanceA4Preview = function() {
+  window.FinanceA4PreviewContext = 'revenue';
   const modal = document.getElementById('financeA4Modal');
   const sheet = document.getElementById('financeA4SheetContent');
   if (!modal || !sheet) return;
