@@ -1019,8 +1019,8 @@
         </div>
 
         <!-- Dynamics 365 KPI Summary Cards for Selected Period -->
-        <div class="d365-kpi-row mb-3">
-          <div class="d365-kpi-card kpi-total">
+        <div class="d365-kpi-row mb-3" id="finKpiRow">
+          <div class="d365-kpi-card kpi-total active-filter" id="finKpiCardTotal" role="button" tabindex="0" onclick="setFinanceKpiFilter('all')" onkeydown="handleFinanceKpiKeydown(event, 'all')" title="Click to show all 36 hospital services">
             <div class="d365-kpi-header">
               <span class="d365-kpi-label" data-i18n="financeKpiTotal">Total Service Revenue</span>
               <span class="d365-kpi-icon material-symbols-outlined">account_balance_wallet</span>
@@ -1029,7 +1029,7 @@
             <div class="d365-kpi-subtext" id="finKpiTotalSub">Collectible (1–4): 0 ៛</div>
           </div>
 
-          <div class="d365-kpi-card kpi-approved">
+          <div class="d365-kpi-card kpi-approved" id="finKpiCardNssf" role="button" tabindex="0" onclick="setFinanceKpiFilter('nssf')" onkeydown="handleFinanceKpiKeydown(event, 'nssf')" title="Click to filter services with NSSF revenue">
             <div class="d365-kpi-header">
               <span class="d365-kpi-label" data-i18n="financeKpiNssf">NSSF Expected (ប.ស.ស)</span>
               <span class="d365-kpi-icon material-symbols-outlined">health_and_safety</span>
@@ -1038,7 +1038,7 @@
             <div class="d365-kpi-subtext" id="finKpiNssfSub">0.0% of total revenue</div>
           </div>
 
-          <div class="d365-kpi-card kpi-pending">
+          <div class="d365-kpi-card kpi-pending" id="finKpiCardHef" role="button" tabindex="0" onclick="setFinanceKpiFilter('hef')" onkeydown="handleFinanceKpiKeydown(event, 'hef')" title="Click to filter services with HEF revenue">
             <div class="d365-kpi-header">
               <span class="d365-kpi-label" data-i18n="financeKpiHef">HEF Expected (ម.និធិសមធម៌)</span>
               <span class="d365-kpi-icon material-symbols-outlined">volunteer_activism</span>
@@ -1047,7 +1047,7 @@
             <div class="d365-kpi-subtext" id="finKpiHefSub">0.0% of total revenue</div>
           </div>
 
-          <div class="d365-kpi-card kpi-value">
+          <div class="d365-kpi-card kpi-value" id="finKpiCardDirectAcleda" role="button" tabindex="0" onclick="setFinanceKpiFilter('direct_acleda')" onkeydown="handleFinanceKpiKeydown(event, 'direct_acleda')" title="Click to filter services with Direct Patient Cash or ACLEDA payments">
             <div class="d365-kpi-header">
               <span class="d365-kpi-label" data-i18n="financeKpiDirectAcleda">Direct Cash + ACLEDA</span>
               <span class="d365-kpi-icon material-symbols-outlined">point_of_sale</span>
@@ -1056,7 +1056,7 @@
             <div class="d365-kpi-subtext" id="finKpiDirectAcledaSub">Cash: 0 | ACLEDA: 0</div>
           </div>
 
-          <div class="d365-kpi-card kpi-urgent">
+          <div class="d365-kpi-card kpi-urgent" id="finKpiCardExempted" role="button" tabindex="0" onclick="setFinanceKpiFilter('exempted')" onkeydown="handleFinanceKpiKeydown(event, 'exempted')" title="Click to filter services with Exempted patient waivers">
             <div class="d365-kpi-header">
               <span class="d365-kpi-label" data-i18n="financeKpiExempted">Exempted & Active Units</span>
               <span class="d365-kpi-icon material-symbols-outlined">verified_user</span>
@@ -1070,9 +1070,10 @@
         <div class="fin-preview-card">
           <div class="fin-preview-toolbar">
             <div>
-              <div class="d-flex align-items-center gap-2">
+              <div class="d-flex align-items-center flex-wrap gap-2">
                 <span class="material-symbols-outlined text-primary" style="font-size:20px;">table_chart</span>
                 <strong style="font-size:14.5px;" data-i18n="financeLivePreviewTitle">36-Service Live Revenue Preview & Auto-Rollup</strong>
+                <span id="finKpiFilterStatusWrap"></span>
               </div>
               <div class="small fw-semibold text-primary mt-1" id="finReportPeriodHeading">ប្រចាំខែ 09 ឆ្នាំ 2026 (Monthly Report — 09/2026)</div>
             </div>
@@ -1128,11 +1129,11 @@
                 <tr>
                   <th class="text-center" style="width:45px;">ល.រ</th>
                   <th style="min-width:220px;">ប្រភេទសេវា (Service Type)</th>
-                  <th class="text-end">១. ប.ស.ស<br><span class="fw-normal small text-muted">NSSF Expected</span></th>
-                  <th class="text-end">២. ម.និធិសមធម៌<br><span class="fw-normal small text-muted">HEF Expected</span></th>
-                  <th class="text-end">៣. អ្នកជំងឺផ្ទាល់<br><span class="fw-normal small text-muted">Direct Cash</span></th>
-                  <th class="text-end">៤. អេស៊ីលីដា<br><span class="fw-normal small text-muted">ACLEDA Direct</span></th>
-                  <th class="text-end">៥. លើកលែង<br><span class="fw-normal small text-muted">Exempted</span></th>
+                  <th id="finThNssf" class="text-end">១. ប.ស.ស<br><span class="fw-normal small text-muted">NSSF Expected</span></th>
+                  <th id="finThHef" class="text-end">២. ម.និធិសមធម៌<br><span class="fw-normal small text-muted">HEF Expected</span></th>
+                  <th id="finThDirect" class="text-end">៣. អ្នកជំងឺផ្ទាល់<br><span class="fw-normal small text-muted">Direct Cash</span></th>
+                  <th id="finThAcleda" class="text-end">៤. អេស៊ីលីដា<br><span class="fw-normal small text-muted">ACLEDA Direct</span></th>
+                  <th id="finThExempted" class="text-end">៥. លើកលែង<br><span class="fw-normal small text-muted">Exempted</span></th>
                   <th class="text-end fin-total-col">ចំណូលសរុប<br><span class="fw-normal small text-muted">Auto-Sum (1–5)</span></th>
                   <th class="text-center" style="width:88px;" data-i18n="thActions">Actions</th>
                 </tr>
