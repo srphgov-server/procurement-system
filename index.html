@@ -999,13 +999,9 @@
         <!-- Wireframe Top Action & Period Bar -->
         <div class="fin-mode-bar">
           <div class="d-flex flex-wrap align-items-center gap-2">
-            <button type="button" class="btn btn-primary btn-sm" onclick="openFinanceNewEntry()">
+            <button type="button" class="btn btn-primary btn-sm" id="finBtnNewEntry" onclick="openFinanceNewEntry()">
               <span class="material-symbols-outlined" style="font-size:16px;">add_circle</span>
               <span data-i18n="financeBtnNewEntry">+ New Entry</span>
-            </button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="toggleFinanceEntryCard()" title="Expand or collapse Data Entry Form">
-              <span class="material-symbols-outlined" style="font-size:16px;">edit_note</span>
-              <span>Toggle Entry Form</span>
             </button>
           </div>
 
@@ -1067,139 +1063,6 @@
             </div>
             <div class="d365-kpi-value text-danger" id="finKpiExemptedValue" style="font-size:19px;">0 ៛</div>
             <div class="d365-kpi-subtext" id="finKpiExemptedSub">0 / 36 active services</div>
-          </div>
-        </div>
-
-        <!-- Core Single-Service Data Entry Card -->
-        <div class="fin-entry-card" id="finEntryCardContainer">
-          <div class="fin-entry-header">
-            <div>
-              <div class="d-flex align-items-center gap-2">
-                <span class="material-symbols-outlined text-primary" style="font-size:20px;">calculate</span>
-                <strong style="font-size:14.5px;" data-i18n="financeEntryCardTitle">Single-Service Revenue Data Entry</strong>
-                <span id="finEntryStatusBadge"></span>
-              </div>
-              <div class="text-muted small" data-i18n="financeEntryCardSub">Auto-derives Month, Quarter & Year from Transaction Date and sums all 5 categories</div>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-              <label class="form-check form-switch mb-0 small d-flex align-items-center gap-2" title="Enable when recording multiple separate receipts on the same day and service">
-                <input class="form-check-input" type="checkbox" id="finAppendModeCheck">
-                <span class="fw-semibold text-secondary">Append Intra-Day Entry</span>
-              </label>
-              <button type="button" class="btn btn-sm btn-outline" id="finCurrencyToggleBtn" onclick="toggleFinanceUsdRef()">KHR (រៀល)</button>
-            </div>
-          </div>
-
-          <div class="fin-entry-body">
-            <!-- Header Controls inside Entry Form -->
-            <div class="row g-3 align-items-end">
-              <div class="col-md-3">
-                <label class="form-label fw-bold small mb-1" for="finTxDateInput" data-i18n="financeLabelTxDate">Transaction Date (DD/MM/YYYY)</label>
-                <input type="date" id="finTxDateInput" class="form-control form-control-sm fw-semibold">
-                <div class="d-flex flex-wrap gap-1 mt-1" id="finTxDerivedMeta"></div>
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label fw-bold small mb-1" for="finServiceSearchInput" data-i18n="financeLabelService">Hospital Unit / Service (01–36)</label>
-                <div class="fin-combo-wrap" id="finServiceComboWrap">
-                  <div class="fin-combo-input-group">
-                    <input type="text" id="finServiceSearchInput" class="form-control form-control-sm fin-combo-input" autocomplete="off" placeholder="Search by number, Khmer or English service name..." data-i18n-ph="financeSearchServicePh">
-                    <button type="button" class="fin-combo-toggle-btn" onclick="toggleFinanceServiceMenu()" aria-label="Toggle service dropdown">
-                      <span class="material-symbols-outlined" style="font-size:18px;">expand_more</span>
-                    </button>
-                  </div>
-                  <div class="fin-combo-menu" id="finServiceComboMenu"></div>
-                </div>
-              </div>
-
-              <div class="col-md-3">
-                <label class="form-label fw-bold small mb-1" for="finTxNoteInput" data-i18n="financeLabelNote">Reference / Voucher Note</label>
-                <input type="text" id="finTxNoteInput" class="form-control form-control-sm" placeholder="Optional daily batch note or receipt ref..." data-i18n-ph="financeNotePh">
-              </div>
-            </div>
-
-            <!-- 5 Exact Revenue Fields + Auto-Total -->
-            <div class="fin-fields-grid">
-              <div class="fin-input-row">
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">១. ចំណូលរំពឹងទុកពី ប.ស.ស</span>
-                  <span class="fin-input-label-en" data-i18n="financeColNssf">1. Expected Revenue from NSSF (ប.ស.ស)</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finInputNssf" class="fin-currency-field" value="0" aria-label="Expected Revenue from NSSF">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-input-row">
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">២. ចំណូលរំពឹងទុកពី ម.និធិសមធម៌</span>
-                  <span class="fin-input-label-en" data-i18n="financeColHef">2. Expected Revenue from HEF (ម.និធិសមធម៌)</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finInputHef" class="fin-currency-field" value="0" aria-label="Expected Revenue from HEF">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-input-row">
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">៣. ចំណូលពីអ្នកជំងឺផ្ទាល់</span>
-                  <span class="fin-input-label-en" data-i18n="financeColDirect">3. Direct Patient Out-of-Pocket Revenue</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finInputDirect" class="fin-currency-field" value="0" aria-label="Direct Patient Out-of-Pocket Revenue">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-input-row">
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">៤. ចំណូលពីជំងឺបង់ផ្ទាល់តាមអេស៊ីលីដា</span>
-                  <span class="fin-input-label-en" data-i18n="financeColAcleda">4. Direct Patient Payment via ACLEDA</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finInputAcleda" class="fin-currency-field" value="0" aria-label="Direct Patient Payment via ACLEDA">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-input-row">
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">៥. ចំណូលពីអ្នកជំងឺលើកលែង</span>
-                  <span class="fin-input-label-en" data-i18n="financeColExempted">5. Exempted Patient Revenue (លើកលែង)</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finInputExempted" class="fin-currency-field" value="0" aria-label="Exempted Patient Revenue">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <!-- Auto-Sum Footer -->
-              <div class="fin-auto-total-bar">
-                <div>
-                  <div class="fw-bold" style="color:#0e6b37; font-size:14px;">ចំណូលសរុប (Row Total — Auto-Sum 1 + 2 + 3 + 4 + 5)</div>
-                  <div class="small text-secondary" id="finAutoCollectibleHint">Collectible (1–4): 0 KHR | Exempted (5): 0 KHR</div>
-                </div>
-                <div class="fin-auto-total-amount" id="finAutoRowTotal">0 KHR</div>
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-              <button type="button" class="btn btn-outline" onclick="clearFinanceEntryForm()">
-                <span class="material-symbols-outlined" style="font-size:16px;">backspace</span>
-                <span data-i18n="financeBtnClear">Clear</span>
-              </button>
-              <button type="button" class="btn btn-outline-primary" onclick="saveFinanceEntry(false)">
-                <span class="material-symbols-outlined" style="font-size:16px;">save</span>
-                <span data-i18n="financeBtnSaveStay">Save Entry</span>
-              </button>
-              <button type="button" class="btn btn-success" onclick="saveFinanceEntry(true)">
-                <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
-                <span data-i18n="financeBtnSaveNext">Save & Next Row</span>
-              </button>
-            </div>
           </div>
         </div>
 
@@ -1608,7 +1471,147 @@
     </div>
   </div>
 
-  <!-- 7. Finance Service Ledger Modal -->
+  <!-- 7. Finance Single-Service Revenue Data Entry Popup Modal -->
+  <div class="modal-backdrop" id="financeEntryModal">
+    <div class="modal-container" style="max-width: 880px;">
+      <div class="modal-header" style="border-top: 3px solid var(--d365-primary); flex-wrap: wrap; gap: 10px;">
+        <div class="fin-entry-modal-header-wrap">
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <span class="material-symbols-outlined text-primary" style="font-size:20px;">calculate</span>
+            <h3 style="margin:0;" data-i18n="financeEntryCardTitle">Single-Service Revenue Data Entry</h3>
+            <span id="finEntryStatusBadge"></span>
+          </div>
+          <div class="text-muted small" data-i18n="financeEntryCardSub">Auto-derives Month, Quarter & Year from Transaction Date and sums all 5 categories</div>
+        </div>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <label class="form-check form-switch mb-0 small d-flex align-items-center gap-2" title="Enable when recording multiple separate receipts on the same day and service">
+            <input class="form-check-input" type="checkbox" id="finAppendModeCheck">
+            <span class="fw-semibold text-secondary">Append Intra-Day</span>
+          </label>
+          <button type="button" class="btn btn-sm btn-outline" id="finCurrencyToggleBtn" onclick="toggleFinanceUsdRef()">KHR (រៀល)</button>
+          <button type="button" class="btn btn-text" onclick="closeModal('financeEntryModal')" aria-label="Close">
+            <span class="material-symbols-outlined" style="font-size:20px;">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="finEntryCardContainer">
+        <!-- Header Controls inside Entry Form -->
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label fw-bold small mb-1" for="finTxDateInput" data-i18n="financeLabelTxDate">Transaction Date (DD/MM/YYYY)</label>
+            <input type="date" id="finTxDateInput" class="form-control form-control-sm fw-semibold">
+            <div class="d-flex flex-wrap gap-1 mt-1" id="finTxDerivedMeta"></div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold small mb-1" for="finServiceSearchInput" data-i18n="financeLabelService">Hospital Unit / Service (01–36)</label>
+            <div class="fin-combo-wrap" id="finServiceComboWrap">
+              <div class="fin-combo-input-group">
+                <input type="text" id="finServiceSearchInput" class="form-control form-control-sm fin-combo-input" autocomplete="off" placeholder="Search by number, Khmer or English service name..." data-i18n-ph="financeSearchServicePh">
+                <button type="button" class="fin-combo-toggle-btn" onclick="toggleFinanceServiceMenu()" aria-label="Toggle service dropdown">
+                  <span class="material-symbols-outlined" style="font-size:18px;">expand_more</span>
+                </button>
+              </div>
+              <div class="fin-combo-menu" id="finServiceComboMenu"></div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label fw-bold small mb-1" for="finTxNoteInput" data-i18n="financeLabelNote">Reference / Voucher Note</label>
+            <input type="text" id="finTxNoteInput" class="form-control form-control-sm" placeholder="Optional daily batch note or receipt ref..." data-i18n-ph="financeNotePh">
+          </div>
+        </div>
+
+        <!-- 5 Exact Revenue Fields + Auto-Total -->
+        <div class="fin-fields-grid">
+          <div class="fin-input-row">
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">១. ចំណូលរំពឹងទុកពី ប.ស.ស</span>
+              <span class="fin-input-label-en" data-i18n="financeColNssf">1. Expected Revenue from NSSF (ប.ស.ស)</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finInputNssf" class="fin-currency-field" value="0" aria-label="Expected Revenue from NSSF">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-input-row">
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">២. ចំណូលរំពឹងទុកពី ម.និធិសមធម៌</span>
+              <span class="fin-input-label-en" data-i18n="financeColHef">2. Expected Revenue from HEF (ម.និធិសមធម៌)</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finInputHef" class="fin-currency-field" value="0" aria-label="Expected Revenue from HEF">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-input-row">
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">៣. ចំណូលពីអ្នកជំងឺផ្ទាល់</span>
+              <span class="fin-input-label-en" data-i18n="financeColDirect">3. Direct Patient Out-of-Pocket Revenue</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finInputDirect" class="fin-currency-field" value="0" aria-label="Direct Patient Out-of-Pocket Revenue">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-input-row">
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">៤. ចំណូលពីជំងឺបង់ផ្ទាល់តាមអេស៊ីលីដា</span>
+              <span class="fin-input-label-en" data-i18n="financeColAcleda">4. Direct Patient Payment via ACLEDA</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finInputAcleda" class="fin-currency-field" value="0" aria-label="Direct Patient Payment via ACLEDA">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-input-row">
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">៥. ចំណូលពីអ្នកជំងឺលើកលែង</span>
+              <span class="fin-input-label-en" data-i18n="financeColExempted">5. Exempted Patient Revenue (លើកលែង)</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finInputExempted" class="fin-currency-field" value="0" aria-label="Exempted Patient Revenue">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <!-- Auto-Sum Footer -->
+          <div class="fin-auto-total-bar">
+            <div>
+              <div class="fw-bold" style="color:#0e6b37; font-size:14px;">ចំណូលសរុប (Row Total — Auto-Sum 1 + 2 + 3 + 4 + 5)</div>
+              <div class="small text-secondary" id="finAutoCollectibleHint">Collectible (1–4): 0 KHR | Exempted (5): 0 KHR</div>
+            </div>
+            <div class="fin-auto-total-amount" id="finAutoRowTotal">0 KHR</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-outline" onclick="clearFinanceEntryForm()">
+          <span class="material-symbols-outlined" style="font-size:16px;">backspace</span>
+          <span data-i18n="financeBtnClear">Clear</span>
+        </button>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline" onclick="closeModal('financeEntryModal')" data-i18n="actionCancel">Cancel</button>
+          <button type="button" class="btn btn-outline-primary" onclick="saveFinanceEntry(false)">
+            <span class="material-symbols-outlined" style="font-size:16px;">save</span>
+            <span data-i18n="financeBtnSaveStay">Save & Close</span>
+          </button>
+          <button type="button" class="btn btn-success" onclick="saveFinanceEntry(true)">
+            <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span>
+            <span data-i18n="financeBtnSaveNext">Save & Next Row</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Finance Service Ledger Modal -->
   <div class="modal-backdrop" id="financeLedgerModal">
     <div class="modal-container" style="max-width: 920px;">
       <div class="modal-header">

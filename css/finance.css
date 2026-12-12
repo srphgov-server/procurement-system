@@ -52,14 +52,20 @@
   box-shadow: 0 1px 3px rgba(0, 120, 212, 0.28);
 }
 
-/* Single-Service Data Entry Card */
-.fin-entry-card {
-  background: #ffffff;
-  border: 1px solid var(--d365-primary-border);
-  border-top: 3px solid var(--d365-primary);
-  border-radius: 6px;
-  margin-bottom: 18px;
-  box-shadow: var(--d365-shadow-card);
+/* Single-Service Data Entry Popup Modal Enhancements */
+#financeEntryModal .modal-container {
+  max-width: 880px;
+}
+
+#financeEntryModal .modal-body {
+  padding: 18px 22px !important;
+  min-height: 440px;
+}
+
+.fin-entry-modal-header-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .fin-entry-header {
@@ -607,6 +613,7 @@
   body.printing-finance-a4 .d365-body-wrapper,
   body.printing-finance-a4 #requisitionDetailModal,
   body.printing-finance-a4 #financeLedgerModal,
+  body.printing-finance-a4 #financeEntryModal,
   body.printing-finance-a4 #financeA4Modal .modal-header,
   body.printing-finance-a4 #financeA4Modal .modal-footer,
   body.printing-finance-a4 #toastContainer {

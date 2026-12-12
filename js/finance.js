@@ -475,12 +475,27 @@ function initFinanceModule() {
     });
   }
 
-  // Click outside to close searchable dropdown
+  // Click outside to close searchable dropdown or Entry Modal backdrop
   document.addEventListener('click', (e) => {
     const wrap = document.getElementById('finServiceComboWrap');
     const menu = document.getElementById('finServiceComboMenu');
     if (wrap && menu && !wrap.contains(e.target)) {
       menu.classList.remove('open');
+    }
+    const entryModal = document.getElementById('financeEntryModal');
+    if (entryModal && e.target === entryModal) {
+      closeFinanceEntryModal();
+    }
+  });
+
+  // Escape closes Entry Modal when combobox menu is not open
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const menu = document.getElementById('finServiceComboMenu');
+    if (menu && menu.classList.contains('open')) return;
+    const entryModal = document.getElementById('financeEntryModal');
+    if (entryModal && entryModal.classList.contains('open')) {
+      closeFinanceEntryModal();
     }
   });
 
@@ -711,26 +726,43 @@ window.toggleFinanceUsdRef = function() {
   renderFinanceKPIs();
 };
 
-window.openFinanceNewEntry = function() {
+window.openFinanceEntryModal = function() {
   FinanceState.entryCardOpen = true;
+  const modal = document.getElementById('financeEntryModal');
+  if (modal) modal.classList.add('open');
+};
+
+window.closeFinanceEntryModal = function() {
+  FinanceState.entryCardOpen = false;
+  const menu = document.getElementById('finServiceComboMenu');
+  if (menu) menu.classList.remove('open');
+  const modal = document.getElementById('financeEntryModal');
+  if (modal) modal.classList.remove('open');
+};
+
+window.openFinanceNewEntry = function() {
   FinanceState.entryDate = getFinanceTodayISO();
   FinanceState.selectedServiceNo = 1;
   FinanceState.editingEntryId = null;
-  const cardBody = document.getElementById('finEntryCardContainer');
-  if (cardBody) cardBody.style.display = 'block';
+  FinanceState.appendMode = false;
+  const appendCheck = document.getElementById('finAppendModeCheck');
+  if (appendCheck) appendCheck.checked = false;
   updateServiceInputDisplay();
   syncEntryFormContext();
+  openFinanceEntryModal();
   const firstInput = document.getElementById('finInputNssf');
   if (firstInput) {
-    firstInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => firstInput.focus(), 200);
+    setTimeout(() => firstInput.focus(), 180);
   }
 };
 
 window.toggleFinanceEntryCard = function() {
-  FinanceState.entryCardOpen = !FinanceState.entryCardOpen;
-  const cardBody = document.getElementById('finEntryCardContainer');
-  if (cardBody) cardBody.style.display = FinanceState.entryCardOpen ? 'block' : 'none';
+  const modal = document.getElementById('financeEntryModal');
+  if (modal && modal.classList.contains('open')) {
+    closeFinanceEntryModal();
+  } else {
+    openFinanceNewEntry();
+  }
 };
 
 window.saveFinanceEntry = function(advanceNext = false) {
@@ -853,6 +885,7 @@ window.saveFinanceEntry = function(advanceNext = false) {
     }, 50);
   } else {
     syncEntryFormContext();
+    closeFinanceEntryModal();
   }
 
   renderFinanceView();
@@ -981,7 +1014,7 @@ function renderFinancePreviewTable() {
       <tr>
         <td colspan="9" class="text-center py-4 text-muted">
           <span class="material-symbols-outlined d-block mb-1" style="font-size:32px; color:#94a3b8;">receipt_long</span>
-          No revenue entries recorded for this period yet. Use the Entry Card above to log revenue.
+          No revenue entries recorded for this period yet. Click <strong>"+ New Entry"</strong> to log revenue.
         </td>
       </tr>
     `;
@@ -1053,9 +1086,6 @@ window.onFinanceTableRowClick = function(serviceNo) {
 };
 
 window.loadServiceIntoEntryForm = function(serviceNo) {
-  FinanceState.entryCardOpen = true;
-  const cardBody = document.getElementById('finEntryCardContainer');
-  if (cardBody) cardBody.style.display = 'block';
   if (FinanceState.reportPeriod === 'day') {
     FinanceState.entryDate = FinanceState.reportDay;
   } else {
@@ -1065,14 +1095,16 @@ window.loadServiceIntoEntryForm = function(serviceNo) {
     if (row && row.entries.length > 0) {
       FinanceState.entryDate = row.entries[0].date;
       FinanceState.editingEntryId = row.entries[0].id;
+    } else {
+      FinanceState.editingEntryId = null;
     }
   }
   FinanceState.selectedServiceNo = Number(serviceNo);
   updateServiceInputDisplay();
   syncEntryFormContext();
+  openFinanceEntryModal();
   const nssfInput = document.getElementById('finInputNssf');
   if (nssfInput) {
-    nssfInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => nssfInput.focus(), 180);
   }
 };
@@ -1149,9 +1181,6 @@ window.editFinanceEntryById = function(entryId) {
   const entry = FinanceData.getEntries().find(e => e.id === entryId);
   if (!entry) return;
   closeModal('financeLedgerModal');
-  FinanceState.entryCardOpen = true;
-  const cardBody = document.getElementById('finEntryCardContainer');
-  if (cardBody) cardBody.style.display = 'block';
 
   FinanceState.appendMode = false;
   const appendCheck = document.getElementById('finAppendModeCheck');
@@ -1162,8 +1191,11 @@ window.editFinanceEntryById = function(entryId) {
   FinanceState.editingEntryId = entry.id;
   updateServiceInputDisplay();
   syncEntryFormContext();
+  openFinanceEntryModal();
   const nssfInput = document.getElementById('finInputNssf');
-  if (nssfInput) nssfInput.focus();
+  if (nssfInput) {
+    setTimeout(() => nssfInput.focus(), 180);
+  }
 };
 
 window.deleteFinanceEntryById = function(entryId, serviceNo) {
