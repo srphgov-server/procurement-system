@@ -65,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initRequesterDashboardListeners();
   initApprovedListListeners();
   initRequestForm();
+  if (typeof initFinanceModule === 'function') initFinanceModule();
   renderAll();
 });
 
@@ -166,6 +167,7 @@ function initNavigation() {
       e.preventDefault();
       if (confirm(t('confirmDelete') + '\n(' + t('navReset') + ')')) {
         AppData.resetAllToDefault();
+        if (typeof FinanceData !== 'undefined') FinanceData.resetToDefault();
         renderAll();
         showToast(t('dataResetSuccess'), 'success');
       }
@@ -177,10 +179,22 @@ function initNavigation() {
   if (exportBtn) {
     exportBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      exportRequisitionsToCSV();
+      if (AppState.currentTab === 'finance-revenue' && typeof exportFinanceToCSV === 'function') {
+        exportFinanceToCSV();
+      } else {
+        exportRequisitionsToCSV();
+      }
     });
   }
 }
+
+window.handleGlobalPrint = function() {
+  if (AppState.currentTab === 'finance-revenue' && typeof printFinanceA4 === 'function') {
+    printFinanceA4();
+  } else {
+    window.print();
+  }
+};
 
 function switchTab(tab) {
   AppState.currentTab = tab;
@@ -201,6 +215,7 @@ function switchTab(tab) {
       'requester-dashboard': t('requesterDashboardTitle') || 'Requester Portal',
       'approved-list': t('approvedListTitle') || 'Approved Allocations',
       'new-request': t('formTitle') || 'New Requisition',
+      'finance-revenue': t('financePageTitle') || 'User-Fee Revenue Report',
       'departments': t('deptManagementTitle') || 'Requesting Departments',
       'priorities': t('prioManagementTitle') || 'Priority Levels',
       'categories': t('catManagementTitle') || 'Categories',
@@ -286,6 +301,9 @@ function renderCurrentTabView() {
       break;
     case 'approved-list':
       renderApprovedListView();
+      break;
+    case 'finance-revenue':
+      if (typeof renderFinanceView === 'function') renderFinanceView();
       break;
     case 'departments':
       renderDepartmentsTable();

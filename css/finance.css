@@ -1,0 +1,648 @@
+/* ==========================================================================
+   Hospital Finance & User-Fee Revenue Feature Styles
+   Matches Microsoft Dynamics 365 Fluent UI + Official Hospital A4 Report
+   ========================================================================== */
+
+/* Top Mode & Period Toolbar */
+.fin-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid var(--d365-border);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--d365-shadow-card);
+}
+
+.fin-period-switcher {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: #f3f2f1;
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid var(--d365-border);
+}
+
+.fin-period-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--d365-text-secondary);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fin-period-btn:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--d365-text-primary);
+}
+
+.fin-period-btn.active {
+  background: var(--d365-primary);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 120, 212, 0.28);
+}
+
+/* Single-Service Data Entry Card */
+.fin-entry-card {
+  background: #ffffff;
+  border: 1px solid var(--d365-primary-border);
+  border-top: 3px solid var(--d365-primary);
+  border-radius: 6px;
+  margin-bottom: 18px;
+  box-shadow: var(--d365-shadow-card);
+}
+
+.fin-entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 18px;
+  background: #f8fbfe;
+  border-bottom: 1px solid var(--d365-border);
+}
+
+.fin-entry-body {
+  padding: 18px;
+}
+
+/* Searchable 36-Service Combobox */
+.fin-combo-wrap {
+  position: relative;
+}
+
+.fin-combo-input-group {
+  display: flex;
+  align-items: stretch;
+}
+
+.fin-combo-input {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  font-weight: 600;
+  color: var(--d365-text-primary);
+}
+
+.fin-combo-toggle-btn {
+  border: 1px solid #ced4da;
+  border-left: none;
+  background: #f8fafc;
+  padding: 0 10px;
+  border-top-right-radius: 0.375rem;
+  border-bottom-right-radius: 0.375rem;
+  cursor: pointer;
+  color: var(--d365-text-secondary);
+  display: inline-flex;
+  align-items: center;
+}
+
+.fin-combo-toggle-btn:hover {
+  background: #e2e8f0;
+}
+
+.fin-combo-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 290px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: var(--d365-shadow-flyout);
+  z-index: 1200;
+}
+
+.fin-combo-menu.open {
+  display: block;
+}
+
+.fin-combo-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.fin-combo-item:hover {
+  background: #eff6fc;
+}
+
+.fin-combo-item.active {
+  background: #deecf9;
+}
+
+.fin-combo-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-family: monospace;
+  font-weight: 700;
+  font-size: 12px;
+  border-radius: 4px;
+}
+
+.fin-combo-item.active .fin-combo-code {
+  background: var(--d365-primary);
+  color: #ffffff;
+}
+
+.fin-combo-names {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.fin-combo-kh {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.fin-combo-en {
+  font-size: 11px;
+  color: #64748b;
+}
+
+/* 5 Revenue Input Rows (Wireframe Fidelity) */
+.fin-fields-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: #faf9f8;
+  border: 1px solid var(--d365-border);
+  border-radius: 6px;
+}
+
+.fin-input-row {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.fin-input-row:last-of-type {
+  border-bottom: none;
+}
+
+.fin-input-label-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.fin-input-label-kh {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #0f172a;
+}
+
+.fin-input-label-en {
+  font-size: 11.5px;
+  color: var(--d365-text-secondary);
+}
+
+.fin-currency-input-box {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 5px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fin-currency-input-box:focus-within {
+  border-color: var(--d365-primary);
+  box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.16);
+}
+
+.fin-currency-field {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  font-size: 14.5px;
+  padding: 7px 10px;
+  width: 100%;
+  color: #0f172a;
+  background: transparent;
+}
+
+.fin-currency-unit {
+  padding: 7px 10px;
+  background: #f1f5f9;
+  color: #475569;
+  font-weight: 700;
+  font-size: 12px;
+  border-left: 1px solid #cbd5e1;
+  user-select: none;
+}
+
+.fin-auto-total-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  background: linear-gradient(90deg, #eff6fc, #e6f4ea);
+  border: 1px solid #92c353;
+  border-radius: 6px;
+}
+
+.fin-auto-total-amount {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0e6b37;
+}
+
+/* Live 36-Service Preview Table */
+.fin-preview-card {
+  background: #ffffff;
+  border: 1px solid var(--d365-border);
+  border-radius: 6px;
+  box-shadow: var(--d365-shadow-card);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.fin-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--d365-border);
+}
+
+.fin-preview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.fin-preview-table thead th {
+  background: #f3f2f1;
+  color: #201f1e;
+  font-weight: 700;
+  padding: 10px 8px;
+  border-bottom: 2px solid #cbd5e1;
+  border-right: 1px solid #e2e8f0;
+  vertical-align: middle;
+  font-size: 12px;
+}
+
+.fin-preview-table tbody td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #edebe9;
+  border-right: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.fin-preview-table tbody tr.fin-row-active {
+  background-color: #f4fbf7;
+}
+
+.fin-preview-table tbody tr.fin-row-active:hover {
+  background-color: #e6f6ec;
+}
+
+.fin-preview-table tbody tr.fin-row-empty {
+  background-color: #ffffff;
+  color: #94a3b8;
+}
+
+.fin-preview-table tbody tr.fin-row-empty:hover {
+  background-color: #f8fafc;
+}
+
+.fin-preview-table tbody tr.fin-row-flash {
+  animation: finRowFlash 1.8s ease-out;
+}
+
+@keyframes finRowFlash {
+  0% { background-color: #fde68a; }
+  100% { background-color: #f4fbf7; }
+}
+
+.fin-total-col {
+  background-color: #eef2f6 !important;
+  color: #0f172a;
+}
+
+.fin-grand-total-row td {
+  background-color: #e2e8f0 !important;
+  border-top: 2px solid #64748b !important;
+  padding: 10px 8px !important;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+/* Sign-off & Approval Footer Card */
+.fin-signoff-card {
+  background: #ffffff;
+  border: 1px solid var(--d365-border);
+  border-radius: 6px;
+  padding: 18px;
+  box-shadow: var(--d365-shadow-card);
+}
+
+.fin-signoff-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.fin-signoff-box {
+  background: #faf9f8;
+  border: 1px solid var(--d365-border);
+  border-radius: 6px;
+  padding: 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Official A4 Paper Layout (Matches Scanned SRPH Report)
+   ========================================================================== */
+.a4-sheet-paper {
+  background: #ffffff;
+  color: #000000;
+  padding: 18px 22px;
+  font-family: 'Kantumruy Pro', 'Khmer OS Siemreap', 'Khmer OS', sans-serif;
+  max-width: 900px;
+  margin: 0 auto;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.a4-header-kingdom {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.a4-kh-bold {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.a4-kh-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.a4-header-org {
+  display: grid;
+  grid-template-columns: 1.2fr 1.5fr 0.6fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.a4-org-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.a4-emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.a4-kh-bold-sm {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.a4-report-title-center {
+  text-align: center;
+}
+
+.a4-report-main-title {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.a4-report-period {
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.a4-revenue-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+}
+
+.a4-revenue-table th,
+.a4-revenue-table td {
+  border: 1px solid #1e293b;
+  padding: 2.5px 5px;
+  line-height: 1.3;
+}
+
+.a4-revenue-table thead th {
+  background: #f1f5f9;
+  font-weight: 700;
+  text-align: center;
+  font-size: 10.5px;
+}
+
+.a4-col-no {
+  text-align: center;
+  font-weight: 600;
+}
+
+.a4-col-svc {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.a4-col-num {
+  text-align: right;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.a4-col-total-th,
+.a4-col-total {
+  background-color: #d9d9d9 !important;
+  text-align: right;
+  font-weight: 700;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.a4-total-row td {
+  background-color: #d9d9d9 !important;
+  font-weight: 800;
+  font-size: 10.5px;
+}
+
+.a4-auto-note {
+  font-size: 10px;
+  color: #334155;
+  margin-top: 6px;
+  text-align: right;
+}
+
+.a4-signoff-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11px;
+}
+
+.a4-sign-phrase {
+  font-weight: 600;
+}
+
+.a4-sign-role {
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.a4-sig-space {
+  height: 44px;
+}
+
+.a4-preparer-name {
+  margin-top: 28px;
+  font-weight: 700;
+  font-size: 10.5px;
+}
+
+.a4-stamp {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.a4-stamp-verified {
+  border: 1.5px solid #0078d4;
+  color: #0078d4;
+  background: #eff6fc;
+}
+
+.a4-stamp-approved {
+  border: 1.5px solid #107c41;
+  color: #107c41;
+  background: #dff6dd;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
+  .fin-input-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .fin-signoff-grid {
+    grid-template-columns: 1fr;
+  }
+  .a4-header-org {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+}
+
+/* Dedicated A4 Print Rules (Non-Destructive to Procurement Printing) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  body.printing-finance-a4 .d365-suitebar,
+  body.printing-finance-a4 .d365-commandbar,
+  body.printing-finance-a4 .d365-body-wrapper,
+  body.printing-finance-a4 #requisitionDetailModal,
+  body.printing-finance-a4 #financeLedgerModal,
+  body.printing-finance-a4 #financeA4Modal .modal-header,
+  body.printing-finance-a4 #financeA4Modal .modal-footer,
+  body.printing-finance-a4 #toastContainer {
+    display: none !important;
+  }
+
+  body.printing-finance-a4 #financeA4Modal {
+    position: static !important;
+    display: block !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    height: auto !important;
+  }
+
+  body.printing-finance-a4 #financeA4Modal .modal-container {
+    max-width: 100% !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    transform: none !important;
+  }
+
+  body.printing-finance-a4 #financeA4Modal .modal-body {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.printing-finance-a4 .a4-sheet-paper {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
