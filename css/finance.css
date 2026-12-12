@@ -676,4 +676,218 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
+  body.printing-finance-a4 .fin-exp-a4-page-break {
+    page-break-before: always;
+    margin-top: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Income & Expenditure Report (របាយការណ៍ចំណូល-ចំណាយ ហិរញ្ញប្បទាន)
+   ========================================================================== */
+.fin-exp-period-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--d365-text-secondary);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fin-exp-period-btn:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--d365-text-primary);
+}
+
+.fin-exp-period-btn.active {
+  background: var(--d365-primary);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 120, 212, 0.28);
+}
+
+.fin-exp-opening-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid var(--d365-border);
+  border-left: 4px solid #0ea5e9;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--d365-shadow-card);
+}
+
+.fin-exp-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.fin-exp-card {
+  background: #ffffff;
+  border: 1px solid var(--d365-border);
+  border-radius: 6px;
+  box-shadow: var(--d365-shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.fin-exp-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 16px;
+  background: #f8fbfe;
+  border-bottom: 1px solid var(--d365-border);
+}
+
+.fin-exp-card-body {
+  padding: 14px 16px;
+  flex: 1;
+}
+
+.fin-exp-sync-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.fin-exp-sync-table th,
+.fin-exp-sync-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #edebe9;
+  vertical-align: middle;
+}
+
+.fin-exp-sync-table thead th {
+  background: #f3f2f1;
+  font-size: 12px;
+  font-weight: 700;
+  color: #323130;
+}
+
+.fin-exp-stat-group td {
+  background: #e8eef5;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.fin-exp-subtotal-row td {
+  background: #f1f5f9;
+  border-top: 2px solid #94a3b8;
+  font-weight: 800;
+}
+
+.fin-exp-39-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+}
+
+.fin-exp-39-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 195px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: #faf9f8;
+  border: 1px solid #edebe9;
+  border-radius: 5px;
+}
+
+.fin-exp-39-row:focus-within {
+  border-color: var(--d365-primary);
+  background: #ffffff;
+}
+
+.fin-exp-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.fin-exp-totals-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(90deg, #eff6fc, #f0fdf4);
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+}
+
+.fin-exp-balance-amount {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.fin-exp-a4-page-break {
+  margin-top: 18px;
+}
+
+/* Official A4 Combined Statement Table Additions */
+.a4-expense-table td.a4-col-desc {
+  text-align: left;
+  padding-left: 7px;
+  padding-right: 7px;
+}
+
+.a4-expense-table td.fin-exp-indent {
+  padding-left: 20px !important;
+}
+
+.a4-expense-table tr.a4-exp-opening-row td,
+.a4-expense-table tr.a4-exp-rev-total-row td {
+  background-color: #f8fafc !important;
+}
+
+.a4-expense-table tr.a4-exp-group-row td {
+  background-color: #f1f5f9 !important;
+}
+
+.a4-expense-table td.a4-exp-highlight-cell {
+  background-color: #b4c6e7 !important;
+  font-weight: 700;
+}
+
+.a4-expense-table tr.a4-exp-grand-row td {
+  background-color: #f1f5f9 !important;
+}
+
+@media (max-width: 992px) {
+  .fin-exp-two-col,
+  .fin-exp-39-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .fin-exp-39-row {
+    grid-template-columns: 28px 1fr;
+  }
+  .fin-exp-39-row .fin-currency-input-box {
+    grid-column: 1 / -1;
+  }
 }
