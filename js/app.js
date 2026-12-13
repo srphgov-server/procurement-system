@@ -66,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initApprovedListListeners();
   initRequestForm();
   if (typeof initFinanceModule === 'function') initFinanceModule();
+  if (typeof initFinanceExpenseModule === 'function') initFinanceExpenseModule();
   renderAll();
 });
 
@@ -168,6 +169,10 @@ function initNavigation() {
       if (confirm(t('confirmDelete') + '\n(' + t('navReset') + ')')) {
         AppData.resetAllToDefault();
         if (typeof FinanceData !== 'undefined') FinanceData.resetToDefault();
+        if (typeof FinanceExpenseData !== 'undefined') {
+          FinanceExpenseData.resetToDefault();
+          if (typeof FinanceExpenseState !== 'undefined') FinanceExpenseState.loadedPeriodKey = null;
+        }
         renderAll();
         showToast(t('dataResetSuccess'), 'success');
       }
@@ -181,6 +186,8 @@ function initNavigation() {
       e.preventDefault();
       if (AppState.currentTab === 'finance-revenue' && typeof exportFinanceToCSV === 'function') {
         exportFinanceToCSV();
+      } else if (AppState.currentTab === 'finance-expenditure' && typeof exportFinanceExpenseToCSV === 'function') {
+        exportFinanceExpenseToCSV();
       } else {
         exportRequisitionsToCSV();
       }
@@ -191,6 +198,8 @@ function initNavigation() {
 window.handleGlobalPrint = function() {
   if (AppState.currentTab === 'finance-revenue' && typeof printFinanceA4 === 'function') {
     printFinanceA4();
+  } else if (AppState.currentTab === 'finance-expenditure' && typeof printFinanceExpenseA4 === 'function') {
+    printFinanceExpenseA4();
   } else {
     window.print();
   }
@@ -216,6 +225,7 @@ function switchTab(tab) {
       'approved-list': t('approvedListTitle') || 'Approved Allocations',
       'new-request': t('formTitle') || 'New Requisition',
       'finance-revenue': t('financePageTitle') || 'User-Fee Revenue Report',
+      'finance-expenditure': t('financeExpPageTitle') || 'Income & Expenditure Report',
       'departments': t('deptManagementTitle') || 'Requesting Departments',
       'priorities': t('prioManagementTitle') || 'Priority Levels',
       'categories': t('catManagementTitle') || 'Categories',
@@ -304,6 +314,9 @@ function renderCurrentTabView() {
       break;
     case 'finance-revenue':
       if (typeof renderFinanceView === 'function') renderFinanceView();
+      break;
+    case 'finance-expenditure':
+      if (typeof renderFinanceExpenseView === 'function') renderFinanceExpenseView();
       break;
     case 'departments':
       renderDepartmentsTable();

@@ -200,6 +200,12 @@
           <span class="badge rounded-pill bg-primary ms-auto" style="font-size:9.5px; padding:2px 6px;">KHR</span>
         </a>
 
+        <a href="#" class="d365-nav-link nav-item" data-nav-target="finance-expenditure" id="navFinanceExpenditureItem">
+          <span class="d365-nav-icon material-symbols-outlined">account_balance</span>
+          <span class="d365-nav-text" data-i18n="navFinanceExpenditure">Income &amp; Expenditure</span>
+          <span class="badge rounded-pill bg-info text-dark ms-auto" style="font-size:9px; padding:2px 6px;">60/39%</span>
+        </a>
+
         <!-- Group 3: Master Data & Admin Setup -->
         <div class="d365-nav-group-header admin-only-nav">MASTER LISTS</div>
 
@@ -1209,6 +1215,559 @@
         </div>
       </section>
 
+      <!-- =====================================================================
+           View 11: Finance Income & Expenditure Report (របាយការណ៍ចំណូល-ចំណាយ ហិរញ្ញប្បទាន)
+           ===================================================================== -->
+      <section id="view-finance-expenditure" class="tab-view" style="display:none;">
+        <!-- Header -->
+        <div class="d365-view-header">
+          <div class="d365-view-title">
+            <h2 data-i18n="financeExpPageTitle">Hospital Income &amp; Expenditure Report</h2>
+            <p data-i18n="financeExpPageSubtitle">Synced Revenue, Statutory 60% / National Treasury Allocations &amp; 39% Service Quality Expenditure (KHR)</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline" onclick="openSyncedRevenueInReport1()">
+              <span class="material-symbols-outlined" style="font-size:16px;">payments</span>
+              <span data-i18n="financeExpBtnViewRev">Open Revenue (Report 1)</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="exportFinanceExpenseToCSV()">
+              <span class="material-symbols-outlined" style="font-size:16px;">table_view</span>
+              <span data-i18n="financeExportCsv">Export Excel (CSV)</span>
+            </button>
+            <button type="button" class="btn btn-primary" onclick="openFinanceExpenseA4Preview()">
+              <span class="material-symbols-outlined" style="font-size:16px;">print</span>
+              <span data-i18n="financePrintA4">Print / PDF (Official A4)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Top Period Segmented Control & Dynamic Dropdowns -->
+        <div class="fin-mode-bar">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="button" class="btn btn-success btn-sm" id="finExpBtnSaveTop" onclick="saveFinanceExpenseRecord()">
+              <span class="material-symbols-outlined" style="font-size:16px;">save</span>
+              <span data-i18n="financeExpBtnSave">Save Expenditure</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="jumpFinanceExpenseToQ2Sample()" title="Load Sample Q2 2026 Official Statement">Q2 2026 Sample</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="jumpFinanceExpenseToSep2026()" title="Load September 2026 Monthly Revenue Sync">Sep 2026 Month</button>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="fin-period-switcher" role="tablist" aria-label="Expenditure Period Switcher">
+              <button type="button" class="fin-exp-period-btn" data-exp-period="month" onclick="setFinanceExpensePeriodType('month')" data-i18n="financeExpPeriodMonth">Month (ខែ)</button>
+              <button type="button" class="fin-exp-period-btn active" data-exp-period="quarter" onclick="setFinanceExpensePeriodType('quarter')" data-i18n="financeExpPeriodQuarter">Quarter (ត្រីមាស)</button>
+              <button type="button" class="fin-exp-period-btn" data-exp-period="semester" onclick="setFinanceExpensePeriodType('semester')" data-i18n="financeExpPeriodSemester">Semester (ឆមាស)</button>
+              <button type="button" class="fin-exp-period-btn" data-exp-period="year" onclick="setFinanceExpensePeriodType('year')" data-i18n="financeExpPeriodYear">Year (ឆ្នាំ)</button>
+            </div>
+
+            <!-- Month Selector (01-12 + Year) -->
+            <div id="finExpFilterWrap-month" class="align-items-center gap-1" style="display:none;">
+              <select id="finExpMonthNumSelect" class="form-select form-select-sm" style="width:140px;">
+                <option value="01">01 - Jan (មករា)</option>
+                <option value="02">02 - Feb (កុម្ភៈ)</option>
+                <option value="03">03 - Mar (មីនា)</option>
+                <option value="04">04 - Apr (មេសា)</option>
+                <option value="05">05 - May (ឧសភា)</option>
+                <option value="06">06 - Jun (មិថុនា)</option>
+                <option value="07">07 - Jul (កក្កដា)</option>
+                <option value="08">08 - Aug (សីហា)</option>
+                <option value="09" selected>09 - Sep (កញ្ញា)</option>
+                <option value="10">10 - Oct (តុលា)</option>
+                <option value="11">11 - Nov (វិច្ឆិកា)</option>
+                <option value="12">12 - Dec (ធ្នូ)</option>
+              </select>
+              <select id="finExpMonthYearSelect" class="form-select form-select-sm" style="width:86px;">
+                <option value="2025">2025</option>
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+
+            <!-- Quarter Selector (Q1-Q4 + Year) -->
+            <div id="finExpFilterWrap-quarter" class="align-items-center gap-1" style="display:inline-flex;">
+              <select id="finExpQuarterNumSelect" class="form-select form-select-sm" style="width:165px;">
+                <option value="1">Q1 - ត្រីមាសទី ១</option>
+                <option value="2" selected>Q2 - ត្រីមាសទី ២</option>
+                <option value="3">Q3 - ត្រីមាសទី ៣</option>
+                <option value="4">Q4 - ត្រីមាសទី ៤</option>
+              </select>
+              <select id="finExpQuarterYearSelect" class="form-select form-select-sm" style="width:86px;">
+                <option value="2025">2025</option>
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+
+            <!-- Semester Selector (H1-H2 + Year) -->
+            <div id="finExpFilterWrap-semester" class="align-items-center gap-1" style="display:none;">
+              <select id="finExpSemesterNumSelect" class="form-select form-select-sm" style="width:195px;">
+                <option value="1" selected>Semester 1 (ឆមាសទី ១ Jan–Jun)</option>
+                <option value="2">Semester 2 (ឆមាសទី ២ Jul–Dec)</option>
+              </select>
+              <select id="finExpSemesterYearSelect" class="form-select form-select-sm" style="width:86px;">
+                <option value="2025">2025</option>
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+
+            <!-- Year Selector -->
+            <div id="finExpFilterWrap-year" class="align-items-center gap-1" style="display:none;">
+              <select id="finExpYearOnlySelect" class="form-select form-select-sm" style="width:105px;">
+                <option value="2025">ឆ្នាំ 2025</option>
+                <option value="2026" selected>ឆ្នាំ 2026</option>
+                <option value="2027">ឆ្នាំ 2027</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Period Heading -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <div class="fw-bold text-primary" style="font-size:15px;" id="finExpPeriodHeading">ប្រចាំត្រីមាសទី ២ ឆ្នាំ ២០២៦ (Quarterly Q2 2026)</div>
+        </div>
+
+        <!-- 5 Dynamics 365 KPI Summary Cards -->
+        <div class="d365-kpi-row mb-3">
+          <div class="d365-kpi-card kpi-total">
+            <div class="d365-kpi-header">
+              <span class="d365-kpi-label">Opening Balance (ដើមគ្រា)</span>
+              <span class="d365-kpi-icon material-symbols-outlined">account_balance</span>
+            </div>
+            <div class="d365-kpi-value text-primary" id="finExpKpiOpening" style="font-size:18px;">0 ៛</div>
+            <div class="d365-kpi-subtext" id="finExpKpiOpeningSub">Carry-over</div>
+          </div>
+
+          <div class="d365-kpi-card kpi-approved">
+            <div class="d365-kpi-header">
+              <span class="d365-kpi-label">Total Revenue (សរុបចំណូល)</span>
+              <span class="d365-kpi-icon material-symbols-outlined">trending_up</span>
+            </div>
+            <div class="d365-kpi-value text-success" id="finExpKpiRevenue" style="font-size:18px;">0 ៛</div>
+            <div class="d365-kpi-subtext" id="finExpKpiRevenueSub">Synced from Report 1</div>
+          </div>
+
+          <div class="d365-kpi-card kpi-pending">
+            <div class="d365-kpi-header">
+              <span class="d365-kpi-label">Statutory 60% &amp; Treasury</span>
+              <span class="d365-kpi-icon material-symbols-outlined">percent</span>
+            </div>
+            <div class="d365-kpi-value text-warning" id="finExpKpiStatutory" style="font-size:18px;">0 ៛</div>
+            <div class="d365-kpi-subtext" id="finExpKpiStatutorySub">Auto-calculated</div>
+          </div>
+
+          <div class="d365-kpi-card kpi-value">
+            <div class="d365-kpi-header">
+              <span class="d365-kpi-label">39% Operational Spending</span>
+              <span class="d365-kpi-icon material-symbols-outlined">medical_services</span>
+            </div>
+            <div class="d365-kpi-value" id="finExpKpi39Spend" style="color:var(--d365-purple); font-size:18px;">0 ៛</div>
+            <div class="d365-kpi-subtext" id="finExpKpi39Sub">0.0% of revenue</div>
+          </div>
+
+          <div class="d365-kpi-card kpi-urgent">
+            <div class="d365-kpi-header">
+              <span class="d365-kpi-label">Closing Balance (សមតុល្យ)</span>
+              <span class="d365-kpi-icon material-symbols-outlined">savings</span>
+            </div>
+            <div class="d365-kpi-value text-success" id="finExpKpiBalance" style="font-size:18px;">0 ៛</div>
+            <div class="d365-kpi-subtext" id="finExpKpiBalanceSub">Total Expense: 0 ៛</div>
+          </div>
+        </div>
+
+        <!-- Opening Balance Carry-Over & Initial Setup Override Bar -->
+        <div class="fin-exp-opening-bar">
+          <div>
+            <div class="fw-bold" style="font-size:14px;" data-i18n="financeExpOpeningLabel">Opening Balance (សមតុល្យដើមគ្រា)</div>
+            <div class="small text-secondary">Auto-carried over from previous period's closing balance (editable override for initial period setup)</div>
+          </div>
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <span id="finExpOpeningMeta"></span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="finExpOpeningAutoBtn" onclick="resetOpeningBalanceToCarryOver()" style="display:none;">
+              <span class="material-symbols-outlined" style="font-size:15px;">restart_alt</span> Auto Carry-Over
+            </button>
+            <div class="fin-currency-input-box" style="width:230px;">
+              <input type="text" inputmode="numeric" id="finExpOpeningInput" class="fin-currency-field" value="0" aria-label="Opening Balance KHR">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2 & 3A: Auto Revenue Sync (Left) + Auto Statutory Shares (Right) -->
+        <div class="fin-exp-two-col">
+          <!-- Automated Revenue Section -->
+          <div class="fin-exp-card">
+            <div class="fin-exp-card-header">
+              <div>
+                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle me-1">AUTO</span>
+                <strong style="font-size:13.5px;" data-i18n="financeExpSectionRevTitle">ចំណូល (Revenue — Auto-Synced from User-Fee Report 1)</strong>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="openSyncedRevenueInReport1()">View Report 1</button>
+            </div>
+            <div class="fin-exp-card-body">
+              <table class="fin-exp-sync-table">
+                <thead>
+                  <tr>
+                    <th style="width:34px;">#</th>
+                    <th>ប្រភពចំណូល (Revenue Item)</th>
+                    <th class="text-end" style="width:135px;">ចំនួន (KHR)</th>
+                    <th class="text-center" style="width:65px;">✓</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="text-center fw-semibold">1</td>
+                    <td>
+                      <div class="fw-semibold">ចំណូលពីសេវាបង់ផ្ទាល់</div>
+                      <div class="text-muted small">Direct Patient + ACLEDA (Col 3 + Col 4)</div>
+                    </td>
+                    <td class="text-end font-monospace fw-bold" id="finExpRevVal_direct">0</td>
+                    <td class="text-center">
+                      <label class="d-inline-flex align-items-center gap-1 cursor-pointer mb-0">
+                        <input type="checkbox" class="form-check-input mt-0" id="finExpRevCheck_direct">
+                        <span id="finExpRevVerifiedBadge_direct">✓</span>
+                      </label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="text-center fw-semibold">2</td>
+                    <td>
+                      <div class="fw-semibold">ចំណូលរំពឹងទុកពី បសស</div>
+                      <div class="text-muted small">Expected NSSF (Col 1)</div>
+                    </td>
+                    <td class="text-end font-monospace fw-bold" id="finExpRevVal_nssf">0</td>
+                    <td class="text-center">
+                      <label class="d-inline-flex align-items-center gap-1 cursor-pointer mb-0">
+                        <input type="checkbox" class="form-check-input mt-0" id="finExpRevCheck_nssf">
+                        <span id="finExpRevVerifiedBadge_nssf">✓</span>
+                      </label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="text-center fw-semibold">3</td>
+                    <td>
+                      <div class="fw-semibold">ចំណូលរំពឹងទុកពី មូលនិធិសមធម៌</div>
+                      <div class="text-muted small">Expected HEF (Col 2)</div>
+                    </td>
+                    <td class="text-end font-monospace fw-bold" id="finExpRevVal_hef">0</td>
+                    <td class="text-center">
+                      <label class="d-inline-flex align-items-center gap-1 cursor-pointer mb-0">
+                        <input type="checkbox" class="form-check-input mt-0" id="finExpRevCheck_hef">
+                        <span id="finExpRevVerifiedBadge_hef">✓</span>
+                      </label>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="text-center fw-semibold">4</td>
+                    <td>
+                      <div class="fw-semibold">ចំណូលផ្សេងៗ</div>
+                      <div class="text-muted small">Other Revenue (Row 36 / Other)</div>
+                    </td>
+                    <td class="text-end font-monospace fw-bold" id="finExpRevVal_other">0</td>
+                    <td class="text-center">
+                      <label class="d-inline-flex align-items-center gap-1 cursor-pointer mb-0">
+                        <input type="checkbox" class="form-check-input mt-0" id="finExpRevCheck_other">
+                        <span id="finExpRevVerifiedBadge_other">✓</span>
+                      </label>
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="fin-exp-subtotal-row">
+                    <td></td>
+                    <td class="fw-bold">សរុបចំណូល (Total Revenue 1–4)</td>
+                    <td class="text-end font-monospace text-primary fw-bold" id="finExpRevTotal" colspan="2">0 KHR</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Statutory Allocations (Read-Only Auto-Calculated) -->
+          <div class="fin-exp-card">
+            <div class="fin-exp-card-header">
+              <div>
+                <span class="badge bg-secondary-subtle text-secondary border me-1">AUTO (Prakas)</span>
+                <strong style="font-size:13.5px;" data-i18n="financeExpSectionStatTitle">ខ្ទង់ ៦០% &amp; ថវិកាជាតិ (Statutory Shares)</strong>
+              </div>
+              <span class="small text-muted">Read-Only</span>
+            </div>
+            <div class="fin-exp-card-body">
+              <table class="fin-exp-sync-table">
+                <thead>
+                  <tr>
+                    <th>ខ្ទង់បែងចែកតាមច្បាប់ (Statutory Rule)</th>
+                    <th class="text-end" style="width:145px;">ចំណាយ (KHR)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="fin-exp-stat-group">
+                    <td>ការចំណាយខ្ទង់ ៦០% (60% Allocation Block)</td>
+                    <td class="text-end font-monospace" id="finExpStat60Total">0</td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4">• ៦០% សម្រាប់ឧបត្ថម្ភបុគ្គលិក <span class="text-muted small">(Staff Incentive)</span></td>
+                    <td class="text-end font-monospace" id="finExpStatStaff60">0</td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4">• ២% សម្រាប់មន្ទីរសុខាភិបាល <span class="text-muted small">(Provincial Health Dept)</span></td>
+                    <td class="text-end font-monospace" id="finExpStatPhd2">0</td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4">• 25% ពីចំណូលផ្សេងៗ <span class="text-muted small">(60% of 25% Other Rev)</span></td>
+                    <td class="text-end font-monospace" id="finExpStatOther25">0</td>
+                  </tr>
+                  <tr class="fin-exp-stat-group">
+                    <td>ការបង់ចូលថវិកាជាតិ (National Treasury Contribution)</td>
+                    <td class="text-end font-monospace" id="finExpStatTreasTotal">0</td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4">1. ១% សម្រាប់បង់ចូលថវិកាជាតិ <span class="text-muted small">(Direct + NSSF)</span></td>
+                    <td class="text-end font-monospace" id="finExpStatTreas1">0</td>
+                  </tr>
+                  <tr>
+                    <td class="ps-4">2. ៧៥% សម្រាប់បង់ចូលថវិកាជាតិ <span class="text-muted small">(75% Other Rev)</span></td>
+                    <td class="text-end font-monospace" id="finExpStatTreas75">0</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="fin-exp-subtotal-row">
+                    <td class="fw-bold">សរុបខ្ទង់ ៦០% &amp; ថវិកាជាតិ</td>
+                    <td class="text-end font-monospace text-dark fw-bold" id="finExpStatCombinedTotal">0 KHR</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3B: Manual Input Form 39% Service Quality Improvement -->
+        <div class="fin-exp-card mb-3">
+          <div class="fin-exp-card-header">
+            <div>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1">INPUT</span>
+              <strong style="font-size:14px;" data-i18n="financeExpSection39Title">៣៩% សម្រាប់ជំនួយបង្កើនគុណភាពសេវា (39% Operational Spending)</strong>
+            </div>
+            <div class="d-flex align-items-center flex-wrap gap-2">
+              <span class="small fw-semibold text-secondary" id="finExp39CeilingDisplay">39% Revenue Ceiling: 0 KHR</span>
+              <span id="finExp39BudgetStatus"></span>
+            </div>
+          </div>
+
+          <div class="fin-exp-card-body">
+            <!-- Live 39% Budget Ceiling Progress Bar -->
+            <div class="progress mb-3" style="height: 8px; background:#e2e8f0;">
+              <div id="finExp39ProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+            </div>
+
+            <!-- 9 Operational Expense Categories Grid -->
+            <div class="fin-exp-39-grid">
+              <div class="fin-exp-39-row">
+                <span class="fin-exp-num-badge">1</span>
+                <div class="fin-input-label-wrap">
+                  <span class="fin-input-label-kh">ចំណាយទិញឱសថ-សំភារៈបរិក្ខារពេទ្យ</span>
+                  <span class="fin-input-label-en">Medicine &amp; Medical Supplies</span>
+                </div>
+                <div class="fin-currency-input-box">
+                  <input type="text" inputmode="numeric" id="finExpInput_medicine" class="fin-currency-field" value="0">
+                  <span class="fin-currency-unit">KHR</span>
+                </div>
+              </div>
+
+              <div class="fin-exp-39-row">
+                <span class="fin-exp-num-badge">6</span>
+                <div class="fin-input-label-wrap">
+                  <span class="fin-input-label-kh">ចំណាយទិញសំភារៈសំអាត</span>
+                  <span class="fin-input-label-en">Cleaning Supplies</span>
+                </div>
+                <div class="fin-currency-input-box">
+                  <input type="text" inputmode="numeric" id="finExpInput_cleaningSupplies" class="fin-currency-field" value="0">
+                  <span class="fin-currency-unit">KHR</span>
+                </div>
+              </div>
+
+              <div class="fin-exp-39-row">
+                <span class="fin-exp-num-badge">2</span>
+                <div class="fin-input-label-wrap">
+                  <span class="fin-input-label-kh">ចំណាយទិញប្រតិករមន្ទីរពិសោធន៍</span>
+                  <span class="fin-input-label-en">Lab Reagents</span>
+                </div>
+                <div class="fin-currency-input-box">
+                  <input type="text" inputmode="numeric" id="finExpInput_labReagents" class="fin-currency-field" value="0">
+                  <span class="fin-currency-unit">KHR</span>
+                </div>
+              </div>
+
+              <div class="fin-exp-39-row">
+                <span class="fin-exp-num-badge">7</span>
+                <div class="fin-input-label-wrap">
+                  <span class="fin-input-label-kh">ចំណាយផ្សេងៗ</span>
+                  <span class="fin-input-label-en">Other Operational Expenses</span>
+                </div>
+                <div class="fin-currency-input-box">
+                  <input type="text" inputmode="numeric" id="finExpInput_otherOps" class="fin-currency-field" value="0">
+                  <span class="fin-currency-unit">KHR</span>
+                </div>
+              </div>
+
+              <div class="fin-exp-39-row">
+                <span class="fin-exp-num-badge">3</span>
+                <div class="fin-input-label-wrap">
+                  <span class="fin-input-label-kh">ចំណាយទិញសំភារៈការិយាល័យ</span>
+                  <span class="fin-input-label-en">Office Supplies</span>
+                </div>
+                <div class="fin-currency-input-box">
+                  <input type="text" inputmode="numeric" id="finExpInput_officeSupplies" class="fin-currency-field" value="0">
+                  <span class="fin-currency-unit">KHR</span>
+                </div>
+              </div>
+
+              <div class="fin-exp-39-row">
+                <span class="fin-exp-num-badge">8</span>
+                <div class="fin-input-label-wrap">
+                  <span class="fin-input-label-kh">ចំណាយទិញប្រេងឥន្ធនៈ</span>
+                  <span class="fin-input-label-en">Fuel &amp; Lubricants</span>
+                </div>
+                <div class="fin-currency-input-box">
+                  <input type="text" inputmode="numeric" id="finExpInput_fuel" class="fin-currency-field" value="0">
+                  <span class="fin-currency-unit">KHR</span>
+                </div>
+              </div>
+
+              <div class="fin-exp-39-row">
+                <span class="fin-exp-num-badge">4</span>
+                <div class="fin-input-label-wrap">
+                  <span class="fin-input-label-kh">ចំណាយបោះពុម្ពឯកសារ</span>
+                  <span class="fin-input-label-en">Document Printing</span>
+                </div>
+                <div class="fin-currency-input-box">
+                  <input type="text" inputmode="numeric" id="finExpInput_printing" class="fin-currency-field" value="0">
+                  <span class="fin-currency-unit">KHR</span>
+                </div>
+              </div>
+
+              <div class="fin-exp-39-row">
+                <span class="fin-exp-num-badge">9</span>
+                <div class="fin-input-label-wrap">
+                  <span class="fin-input-label-kh">ចំណាយបៀវត្សមន្ត្រីកិច្ចសន្យា</span>
+                  <span class="fin-input-label-en">Contract Staff Salaries</span>
+                </div>
+                <div class="fin-currency-input-box">
+                  <input type="text" inputmode="numeric" id="finExpInput_contractSalary" class="fin-currency-field" value="0">
+                  <span class="fin-currency-unit">KHR</span>
+                </div>
+              </div>
+
+              <div class="fin-exp-39-row">
+                <span class="fin-exp-num-badge">5</span>
+                <div class="fin-input-label-wrap">
+                  <span class="fin-input-label-kh">ចំណាយជួសជុលរថយន្ត-ឧបករណ៍</span>
+                  <span class="fin-input-label-en">Vehicle &amp; Equipment Repair</span>
+                </div>
+                <div class="fin-currency-input-box">
+                  <input type="text" inputmode="numeric" id="finExpInput_vehicleRepair" class="fin-currency-field" value="0">
+                  <span class="fin-currency-unit">KHR</span>
+                </div>
+              </div>
+
+              <div class="fin-exp-39-row" style="background:#eef6fc; border-color:#71afe5;">
+                <span class="fin-exp-num-badge bg-primary text-white">∑</span>
+                <div class="fin-input-label-wrap">
+                  <span class="fin-input-label-kh text-primary" data-i18n="financeExpSubtotal39">សរុបខ្ទង់ ៣៩% (39% Subtotal)</span>
+                  <span class="fin-input-label-en">Auto-Sum Categories 1–9</span>
+                </div>
+                <div class="text-end font-monospace fw-bold text-primary" style="font-size:16px;" id="finExp39Subtotal">0 KHR</div>
+              </div>
+            </div>
+
+            <!-- Section 4: Summary Footer (Total Expenditure & Closing Balance) -->
+            <div class="fin-exp-totals-footer">
+              <div>
+                <div class="small fw-semibold text-secondary" data-i18n="financeExpTotalExpense">សរុបចំណាយ (Total Expenditure = 60% + Treasury + 39%)</div>
+                <div class="font-monospace fw-bold text-dark" style="font-size:18px;" id="finExpFooterTotalExpense">0 KHR</div>
+                <div class="small text-secondary mt-1" id="finExpFooterFormulaHint">Opening + Revenue − Expense = Balance</div>
+              </div>
+              <div class="text-end">
+                <div class="small fw-semibold text-secondary" data-i18n="financeExpClosingBalance">សមតុល្យ (Closing Balance)</div>
+                <div class="fin-exp-balance-amount text-success" id="finExpFooterClosingBalance">0 KHR</div>
+                <div class="d-flex justify-content-end flex-wrap gap-2 mt-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearFinanceExpense39Inputs()" data-i18n="financeExpBtnReset39">Clear 39% Inputs</button>
+                  <button type="button" class="btn btn-sm btn-success" onclick="saveFinanceExpenseRecord()">
+                    <span class="material-symbols-outlined" style="font-size:15px;">save</span>
+                    <span data-i18n="financeExpBtnSave">Save Expenditure</span>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="openFinanceExpenseA4Preview()">
+                    <span class="material-symbols-outlined" style="font-size:15px;">print</span>
+                    <span data-i18n="financePrintA4">Print / PDF (Official A4)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Approval & Sign-Off Metadata -->
+        <div class="fin-signoff-card">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 border-bottom">
+            <div class="d-flex align-items-center gap-2">
+              <span class="material-symbols-outlined text-success" style="font-size:20px;">approval</span>
+              <strong style="font-size:14.5px;" data-i18n="financeSignOffTitle">Official Approval &amp; Sign-Off Metadata</strong>
+            </div>
+            <div class="small text-secondary">
+              <span data-i18n="financeLocationDateLabel">Report Location &amp; Date</span>:
+              <strong class="text-dark ms-1" id="finExpSignLocationDate">សៀមរាប, ថ្ងៃទី ...</strong>
+            </div>
+          </div>
+
+          <div class="fin-signoff-grid">
+            <div class="fin-signoff-box">
+              <div>
+                <div class="small fw-bold text-secondary">បានឃើញ និង ឯកភាព</div>
+                <div class="fw-bold" style="font-size:13px;" data-i18n="financeApprovedByLabel">Approved By (ប្រធានមន្ទីរពេទ្យបង្អែកខេត្តសៀមរាប)</div>
+              </div>
+              <div>
+                <span id="finExpSignApprovedStatus" class="badge bg-secondary-subtle text-secondary border">Pending</span>
+                <div class="small text-muted mt-1" id="finExpSignApprovedMeta">Awaiting Hospital Director sign-off</div>
+              </div>
+              <div>
+                <button type="button" id="finExpBtnApprove" class="btn btn-sm btn-success" onclick="toggleFinanceExpenseApprove()">Approve Report</button>
+              </div>
+            </div>
+
+            <div class="fin-signoff-box">
+              <div>
+                <div class="small fw-bold text-secondary">បានពិនិត្យត្រឹមត្រូវ</div>
+                <div class="fw-bold" style="font-size:13px;" data-i18n="financeVerifiedByLabel">Verified By (ប្រធានគណនេយ្យ - Chief Accountant)</div>
+              </div>
+              <div>
+                <span id="finExpSignVerifiedStatus" class="badge bg-warning text-dark">Pending</span>
+                <div class="small text-muted mt-1" id="finExpSignVerifiedMeta">Awaiting Chief Accountant verification</div>
+              </div>
+              <div>
+                <button type="button" id="finExpBtnVerify" class="btn btn-sm btn-outline-primary" onclick="toggleFinanceExpenseVerify()">Verify Report</button>
+              </div>
+            </div>
+
+            <div class="fin-signoff-box">
+              <div>
+                <div class="small fw-bold text-secondary">អ្នកធ្វើរបាយការណ៍</div>
+                <div class="fw-bold" style="font-size:13px;" data-i18n="financePreparedByLabel">Prepared By (អ្នកធ្វើរបាយការណ៍)</div>
+              </div>
+              <div>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Auto-Populated Profile</span>
+                <div class="fw-bold text-dark mt-1" id="finExpSignPreparedBy">Chenda Mom</div>
+              </div>
+              <div class="d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-sm btn-primary" onclick="openFinanceExpenseA4Preview()">
+                  <span class="material-symbols-outlined" style="font-size:15px;">print</span>
+                  <span data-i18n="financePrintA4">Print / PDF (Official A4)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -1635,11 +2194,11 @@
       </div>
       <div class="modal-body" id="financeA4SheetContent" style="background:#f1f5f9;"></div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="exportFinanceToCSV()">
+        <button type="button" class="btn btn-outline" onclick="exportActiveFinanceA4CSV()">
           <span class="material-symbols-outlined" style="font-size:16px;">table_view</span>
           <span data-i18n="financeExportCsv">Export Excel (CSV)</span>
         </button>
-        <button type="button" class="btn btn-primary" onclick="printFinanceA4()">
+        <button type="button" class="btn btn-primary" onclick="printActiveFinanceA4()">
           <span class="material-symbols-outlined" style="font-size:16px;">print</span>
           <span data-i18n="actionPrint">Print / PDF</span>
         </button>
@@ -1655,6 +2214,7 @@
   <script src="js/i18n.js"></script>
   <script src="js/data.js"></script>
   <script src="js/finance.js"></script>
+  <script src="js/finance-expense.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
