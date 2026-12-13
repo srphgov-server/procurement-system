@@ -1205,11 +1205,16 @@ function renderFinancePreviewTable() {
           <td class="text-end font-monospace ${kpi === 'exempted' ? 'fin-col-highlight' : ''}">${formatKHRCell(r.exempted)}</td>
           <td class="text-end font-monospace fw-bold fin-total-col">${formatKHRCell(r.total1to5)}</td>
           <td class="text-center">
-            ${r.entryCount > 0 ? `
-              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="openFinanceServiceLedger(${r.no})" title="View Dated Transactions (${r.entryCount})">
-                <span class="material-symbols-outlined" style="font-size:14px;">list_alt</span>
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="loadServiceIntoEntryForm(${r.no})" title="Edit / Add Entry">
+                <span class="material-symbols-outlined" style="font-size:14px;">edit</span>
               </button>
-            ` : '<span class="text-muted small">-</span>'}
+              ${r.entryCount > 0 ? `
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="openFinanceServiceLedger(${r.no})" title="View Dated Transactions (${r.entryCount})">
+                  <span class="material-symbols-outlined" style="font-size:14px;">list_alt</span>
+                </button>
+              ` : ''}
+            </div>
           </td>
         </tr>
       `;
