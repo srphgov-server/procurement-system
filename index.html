@@ -1244,6 +1244,10 @@
         <!-- Top Period Segmented Control & Dynamic Dropdowns -->
         <div class="fin-mode-bar">
           <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="button" class="btn btn-primary btn-sm" id="finExpBtnNewEntry" onclick="openFinanceExpenseNewEntry()">
+              <span class="material-symbols-outlined" style="font-size:16px;">add_circle</span>
+              <span data-i18n="financeExpBtnNewEntry">+ New Entry</span>
+            </button>
             <button type="button" class="btn btn-success btn-sm" id="finExpBtnSaveTop" onclick="saveFinanceExpenseRecord()">
               <span class="material-symbols-outlined" style="font-size:16px;">save</span>
               <span data-i18n="financeExpBtnSave">Save Expenditure</span>
@@ -1541,16 +1545,21 @@
           </div>
         </div>
 
-        <!-- Section 3B: Manual Input Form 39% Service Quality Improvement -->
+        <!-- Section 3B: Live Preview Table for 39% Service Quality Improvement (Edited via + New Entry Popup Modal) -->
         <div class="fin-exp-card mb-3">
           <div class="fin-exp-card-header">
-            <div>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1">INPUT</span>
+            <div class="d-flex align-items-center flex-wrap gap-2">
+              <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">39% LIVE</span>
               <strong style="font-size:14px;" data-i18n="financeExpSection39Title">៣៩% សម្រាប់ជំនួយបង្កើនគុណភាពសេវា (39% Operational Spending)</strong>
+              <span id="finExp39PeriodBadge"></span>
             </div>
             <div class="d-flex align-items-center flex-wrap gap-2">
               <span class="small fw-semibold text-secondary" id="finExp39CeilingDisplay">39% Revenue Ceiling: 0 KHR</span>
               <span id="finExp39BudgetStatus"></span>
+              <button type="button" class="btn btn-sm btn-primary py-0 px-2" id="finExpSection39EditBtn" onclick="openFinanceExpenseEntryModal()">
+                <span class="material-symbols-outlined" style="font-size:14px;">edit</span>
+                <span data-i18n="financeExpBtnEdit39">Edit 39% Expenses</span>
+              </button>
             </div>
           </div>
 
@@ -1560,124 +1569,27 @@
               <div id="finExp39ProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
             </div>
 
-            <!-- 9 Operational Expense Categories Grid -->
-            <div class="fin-exp-39-grid">
-              <div class="fin-exp-39-row">
-                <span class="fin-exp-num-badge">1</span>
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">ចំណាយទិញឱសថ-សំភារៈបរិក្ខារពេទ្យ</span>
-                  <span class="fin-input-label-en">Medicine &amp; Medical Supplies</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finExpInput_medicine" class="fin-currency-field" value="0">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-exp-39-row">
-                <span class="fin-exp-num-badge">6</span>
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">ចំណាយទិញសំភារៈសំអាត</span>
-                  <span class="fin-input-label-en">Cleaning Supplies</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finExpInput_cleaningSupplies" class="fin-currency-field" value="0">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-exp-39-row">
-                <span class="fin-exp-num-badge">2</span>
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">ចំណាយទិញប្រតិករមន្ទីរពិសោធន៍</span>
-                  <span class="fin-input-label-en">Lab Reagents</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finExpInput_labReagents" class="fin-currency-field" value="0">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-exp-39-row">
-                <span class="fin-exp-num-badge">7</span>
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">ចំណាយផ្សេងៗ</span>
-                  <span class="fin-input-label-en">Other Operational Expenses</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finExpInput_otherOps" class="fin-currency-field" value="0">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-exp-39-row">
-                <span class="fin-exp-num-badge">3</span>
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">ចំណាយទិញសំភារៈការិយាល័យ</span>
-                  <span class="fin-input-label-en">Office Supplies</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finExpInput_officeSupplies" class="fin-currency-field" value="0">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-exp-39-row">
-                <span class="fin-exp-num-badge">8</span>
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">ចំណាយទិញប្រេងឥន្ធនៈ</span>
-                  <span class="fin-input-label-en">Fuel &amp; Lubricants</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finExpInput_fuel" class="fin-currency-field" value="0">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-exp-39-row">
-                <span class="fin-exp-num-badge">4</span>
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">ចំណាយបោះពុម្ពឯកសារ</span>
-                  <span class="fin-input-label-en">Document Printing</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finExpInput_printing" class="fin-currency-field" value="0">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-exp-39-row">
-                <span class="fin-exp-num-badge">9</span>
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">ចំណាយបៀវត្សមន្ត្រីកិច្ចសន្យា</span>
-                  <span class="fin-input-label-en">Contract Staff Salaries</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finExpInput_contractSalary" class="fin-currency-field" value="0">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-exp-39-row">
-                <span class="fin-exp-num-badge">5</span>
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh">ចំណាយជួសជុលរថយន្ត-ឧបករណ៍</span>
-                  <span class="fin-input-label-en">Vehicle &amp; Equipment Repair</span>
-                </div>
-                <div class="fin-currency-input-box">
-                  <input type="text" inputmode="numeric" id="finExpInput_vehicleRepair" class="fin-currency-field" value="0">
-                  <span class="fin-currency-unit">KHR</span>
-                </div>
-              </div>
-
-              <div class="fin-exp-39-row" style="background:#eef6fc; border-color:#71afe5;">
-                <span class="fin-exp-num-badge bg-primary text-white">∑</span>
-                <div class="fin-input-label-wrap">
-                  <span class="fin-input-label-kh text-primary" data-i18n="financeExpSubtotal39">សរុបខ្ទង់ ៣៩% (39% Subtotal)</span>
-                  <span class="fin-input-label-en">Auto-Sum Categories 1–9</span>
-                </div>
-                <div class="text-end font-monospace fw-bold text-primary" style="font-size:16px;" id="finExp39Subtotal">0 KHR</div>
-              </div>
+            <!-- 9 Operational Expense Categories Live Preview Table -->
+            <div class="table-responsive">
+              <table class="fin-preview-table fin-exp-39-preview-table">
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width:45px;">ល.រ</th>
+                    <th>បរិយាយ (39% Expense Category)</th>
+                    <th class="text-end" style="width:120px;">% of 39%</th>
+                    <th class="text-end" style="width:185px;">ចំណាយ (KHR)</th>
+                    <th class="text-center" style="width:74px;" data-i18n="thActions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="finExp39PreviewBody"></tbody>
+                <tfoot>
+                  <tr class="fin-grand-total-row">
+                    <td colspan="3" class="text-end fw-bold" data-i18n="financeExpSubtotal39">សរុបខ្ទង់ ៣៩% (39% Subtotal)</td>
+                    <td class="text-end font-monospace fw-bold text-primary" id="finExp39Subtotal">0 KHR</td>
+                    <td class="text-center small text-muted">Auto</td>
+                  </tr>
+                </tfoot>
+              </table>
             </div>
 
             <!-- Section 4: Summary Footer (Total Expenditure & Closing Balance) -->
@@ -2203,6 +2115,202 @@
           <span data-i18n="actionPrint">Print / PDF</span>
         </button>
         <button type="button" class="btn btn-outline" onclick="closeModal('financeA4Modal')" data-i18n="actionClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Finance 39% Operational Spending Data Entry Popup Modal -->
+  <div class="modal-backdrop" id="financeExpenseEntryModal">
+    <div class="modal-container" style="max-width: 920px;">
+      <div class="modal-header" style="border-top: 3px solid var(--d365-primary); flex-wrap: wrap; gap: 10px;">
+        <div class="fin-entry-modal-header-wrap">
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <span class="material-symbols-outlined text-primary" style="font-size:20px;">medical_services</span>
+            <h3 style="margin:0;" data-i18n="financeExpModalTitle">៣៩% សម្រាប់ជំនួយបង្កើនគុណភាពសេវា (39% Operational Spending)</h3>
+            <span id="finExpModalStatusBadge"></span>
+          </div>
+          <div class="text-muted small" data-i18n="financeExpModalSub">Enter actual operational spending across categories 1–9; 39% cap and closing balance update automatically</div>
+        </div>
+        <button type="button" class="btn btn-text" onclick="closeFinanceExpenseEntryModal(true)" aria-label="Close">
+          <span class="material-symbols-outlined" style="font-size:20px;">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body" id="finExpEntryModalBody">
+        <!-- Period Selector & Synced Budget Ceiling Bar -->
+        <div class="fin-exp-modal-context-bar">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small fw-bold text-secondary" data-i18n="financeExpTargetPeriod">Report Period:</span>
+            <select id="finExpModalPeriodTypeSelect" class="form-select form-select-sm fw-semibold" style="width:145px;">
+              <option value="month">Month (ខែ)</option>
+              <option value="quarter" selected>Quarter (ត្រីមាស)</option>
+              <option value="semester">Semester (ឆមាស)</option>
+              <option value="year">Year (ឆ្នាំ)</option>
+            </select>
+            <select id="finExpModalPeriodValSelect" class="form-select form-select-sm" style="width:185px;"></select>
+            <select id="finExpModalYearSelect" class="form-select form-select-sm" style="width:88px;">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small fw-semibold text-secondary" id="finExpModalCeilingDisplay">39% Cap: 0 KHR</span>
+            <span id="finExpModalBudgetStatus"></span>
+          </div>
+        </div>
+
+        <!-- Modal 39% Budget Ceiling Progress Bar -->
+        <div class="progress mb-3" style="height: 8px; background:#e2e8f0;">
+          <div id="finExpModalProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+        </div>
+
+        <!-- 9 Operational Expense Categories Grid -->
+        <div class="fin-exp-39-grid">
+          <div class="fin-exp-39-row">
+            <span class="fin-exp-num-badge">1</span>
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">ចំណាយទិញឱសថ-សំភារៈបរិក្ខារពេទ្យ</span>
+              <span class="fin-input-label-en">Medicine &amp; Medical Supplies</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finExpInput_medicine" class="fin-currency-field" value="0">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-exp-39-row">
+            <span class="fin-exp-num-badge">6</span>
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">ចំណាយទិញសំភារៈសំអាត</span>
+              <span class="fin-input-label-en">Cleaning Supplies</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finExpInput_cleaningSupplies" class="fin-currency-field" value="0">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-exp-39-row">
+            <span class="fin-exp-num-badge">2</span>
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">ចំណាយទិញប្រតិករមន្ទីរពិសោធន៍</span>
+              <span class="fin-input-label-en">Lab Reagents</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finExpInput_labReagents" class="fin-currency-field" value="0">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-exp-39-row">
+            <span class="fin-exp-num-badge">7</span>
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">ចំណាយផ្សេងៗ</span>
+              <span class="fin-input-label-en">Other Operational Expenses</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finExpInput_otherOps" class="fin-currency-field" value="0">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-exp-39-row">
+            <span class="fin-exp-num-badge">3</span>
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">ចំណាយទិញសំភារៈការិយាល័យ</span>
+              <span class="fin-input-label-en">Office Supplies</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finExpInput_officeSupplies" class="fin-currency-field" value="0">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-exp-39-row">
+            <span class="fin-exp-num-badge">8</span>
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">ចំណាយទិញប្រេងឥន្ធនៈ</span>
+              <span class="fin-input-label-en">Fuel &amp; Lubricants</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finExpInput_fuel" class="fin-currency-field" value="0">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-exp-39-row">
+            <span class="fin-exp-num-badge">4</span>
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">ចំណាយបោះពុម្ពឯកសារ</span>
+              <span class="fin-input-label-en">Document Printing</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finExpInput_printing" class="fin-currency-field" value="0">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-exp-39-row">
+            <span class="fin-exp-num-badge">9</span>
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">ចំណាយបៀវត្សមន្ត្រីកិច្ចសន្យា</span>
+              <span class="fin-input-label-en">Contract Staff Salaries</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finExpInput_contractSalary" class="fin-currency-field" value="0">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-exp-39-row">
+            <span class="fin-exp-num-badge">5</span>
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh">ចំណាយជួសជុលរថយន្ត-ឧបករណ៍</span>
+              <span class="fin-input-label-en">Vehicle &amp; Equipment Repair</span>
+            </div>
+            <div class="fin-currency-input-box">
+              <input type="text" inputmode="numeric" id="finExpInput_vehicleRepair" class="fin-currency-field" value="0">
+              <span class="fin-currency-unit">KHR</span>
+            </div>
+          </div>
+
+          <div class="fin-exp-39-row" style="background:#eef6fc; border-color:#71afe5;">
+            <span class="fin-exp-num-badge bg-primary text-white">∑</span>
+            <div class="fin-input-label-wrap">
+              <span class="fin-input-label-kh text-primary" data-i18n="financeExpSubtotal39">សរុបខ្ទង់ ៣៩% (39% Subtotal)</span>
+              <span class="fin-input-label-en">Auto-Sum Categories 1–9</span>
+            </div>
+            <div class="text-end font-monospace fw-bold text-primary" style="font-size:16px;" id="finExpModal39Subtotal">0 KHR</div>
+          </div>
+        </div>
+
+        <!-- Live Modal Balance Preview -->
+        <div class="fin-exp-totals-footer mt-3">
+          <div>
+            <div class="small fw-semibold text-secondary" data-i18n="financeExpTotalExpense">សរុបចំណាយ (Total Expenditure = 60% + Treasury + 39%)</div>
+            <div class="font-monospace fw-bold text-dark" style="font-size:17px;" id="finExpModalTotalExpense">0 KHR</div>
+            <div class="small text-secondary mt-1" id="finExpModalFormulaHint">Opening + Revenue − Expense = Balance</div>
+          </div>
+          <div class="text-end">
+            <div class="small fw-semibold text-secondary" data-i18n="financeExpClosingBalance">សមតុល្យ (Closing Balance)</div>
+            <div class="fin-exp-balance-amount text-success" id="finExpModalClosingBalance">0 KHR</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-outline" onclick="clearFinanceExpense39Inputs()">
+          <span class="material-symbols-outlined" style="font-size:16px;">backspace</span>
+          <span data-i18n="financeExpBtnReset39">Clear 39% Inputs</span>
+        </button>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline" onclick="closeFinanceExpenseEntryModal(true)" data-i18n="actionCancel">Cancel</button>
+          <button type="button" class="btn btn-success" onclick="saveAndCloseFinanceExpenseEntry()">
+            <span class="material-symbols-outlined" style="font-size:16px;">save</span>
+            <span data-i18n="financeBtnSaveStay">Save &amp; Close</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>

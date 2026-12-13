@@ -397,6 +397,11 @@ const i18n = {
     financeExpSectionRevTitle: "ចំណូល (Revenue — Auto-Synced from User-Fee Report 1)",
     financeExpSectionStatTitle: "ខ្ទង់ ៦០% & ថវិកាជាតិ (Auto-Calculated Statutory Shares)",
     financeExpSection39Title: "៣៩% សម្រាប់ជំនួយបង្កើនគុណភាពសេវា (39% Operational Spending)",
+    financeExpBtnNewEntry: "+ New Entry",
+    financeExpBtnEdit39: "Edit 39% Expenses",
+    financeExpModalTitle: "៣៩% សម្រាប់ជំនួយបង្កើនគុណភាពសេវា (39% Operational Spending)",
+    financeExpModalSub: "Enter actual operational spending across categories 1–9; 39% cap and closing balance update automatically",
+    financeExpTargetPeriod: "Report Period:",
     financeExpSubtotal39: "សរុបខ្ទង់ ៣៩% (39% Subtotal)",
     financeExpTotalExpense: "សរុបចំណាយ (Total Expenditure)",
     financeExpClosingBalance: "សមតុល្យចុងគ្រា (Closing Balance)"
@@ -799,6 +804,11 @@ const i18n = {
     financeExpSectionRevTitle: "ចំណូល (ទាញយកស្វ័យប្រវត្តិពីរបាយការណ៍ចំណូល ១)",
     financeExpSectionStatTitle: "ការចំណាយខ្ទង់ ៦០% & ការបង់ចូលថវិកាជាតិ (គណនាស្វ័យប្រវត្តិ)",
     financeExpSection39Title: "៣៩% សម្រាប់ជំនួយបង្កើនគុណភាពសេវា (បញ្ចូលចំណាយជាក់ស្តែង ១–៩)",
+    financeExpBtnNewEntry: "+ បញ្ចូលទិន្នន័យថ្មី",
+    financeExpBtnEdit39: "កែសម្រួលខ្ទង់ ៣៩%",
+    financeExpModalTitle: "៣៩% សម្រាប់ជំនួយបង្កើនគុណភាពសេវា (បញ្ចូលចំណាយ ១–៩)",
+    financeExpModalSub: "បញ្ចូលចំណាយប្រតិបត្តិការតាមខ្ទង់ ១–៩ ដោយគណនាពិដាន ៣៩% និងសមតុល្យចុងគ្រាស្វ័យប្រវត្តិ",
+    financeExpTargetPeriod: "ការិយបរិច្ឆេទរបាយការណ៍៖",
     financeExpSubtotal39: "សរុបខ្ទង់ ៣៩% (39% Subtotal)",
     financeExpTotalExpense: "សរុបចំណាយ (Total Expenditure)",
     financeExpClosingBalance: "សមតុល្យ (Closing Balance)"

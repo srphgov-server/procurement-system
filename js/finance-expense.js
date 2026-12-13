@@ -111,6 +111,8 @@ const FinanceExpenseState = {
   hasUnsavedDraft: false,
   includeRevenueAnnexInPrint: false,
   loadedPeriodKey: null,
+  entryModalOpen: false,
+  modalSnapshot: null,
   initialized: false
 };
 
@@ -566,7 +568,196 @@ function bindFinanceExpenseListeners() {
       renderFinanceExpenseRevenueSync(computeFinanceExpenseReport(periodKey, 0, true));
     });
   });
+
+  // Popup Modal Period Controls
+  const mType = document.getElementById('finExpModalPeriodTypeSelect');
+  const mVal = document.getElementById('finExpModalPeriodValSelect');
+  const mYear = document.getElementById('finExpModalYearSelect');
+
+  if (mType) {
+    mType.addEventListener('change', (e) => {
+      FinanceExpenseState.periodType = e.target.value || 'quarter';
+      populateExpenseModalPeriodDropdowns();
+      syncToolbarSelectorsFromExpenseState();
+      switchExpensePeriodReload();
+    });
+  }
+  if (mVal) {
+    mVal.addEventListener('change', (e) => {
+      const pt = FinanceExpenseState.periodType;
+      if (pt === 'month') FinanceExpenseState.monthNum = e.target.value;
+      else if (pt === 'quarter') FinanceExpenseState.quarterNum = parseInt(e.target.value, 10) || 1;
+      else if (pt === 'semester') FinanceExpenseState.semesterNum = parseInt(e.target.value, 10) || 1;
+      syncToolbarSelectorsFromExpenseState();
+      switchExpensePeriodReload();
+    });
+  }
+  if (mYear) {
+    mYear.addEventListener('change', (e) => {
+      const y = e.target.value || '2026';
+      const pt = FinanceExpenseState.periodType;
+      if (pt === 'month') FinanceExpenseState.monthYear = y;
+      else if (pt === 'quarter') FinanceExpenseState.quarterYear = y;
+      else if (pt === 'semester') FinanceExpenseState.semesterYear = y;
+      else FinanceExpenseState.yearVal = y;
+      syncToolbarSelectorsFromExpenseState();
+      switchExpensePeriodReload();
+    });
+  }
+
+  // Click backdrop or press Escape to close 39% Entry Popup Modal
+  document.addEventListener('click', (e) => {
+    const expModal = document.getElementById('financeExpenseEntryModal');
+    if (expModal && e.target === expModal) {
+      closeFinanceExpenseEntryModal(true);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const expModal = document.getElementById('financeExpenseEntryModal');
+    if (expModal && expModal.classList.contains('open')) {
+      closeFinanceExpenseEntryModal(true);
+    }
+  });
 }
+
+function syncToolbarSelectorsFromExpenseState() {
+  const mapPairs = [
+    ['finExpMonthYearSelect', FinanceExpenseState.monthYear],
+    ['finExpMonthNumSelect', FinanceExpenseState.monthNum],
+    ['finExpQuarterYearSelect', FinanceExpenseState.quarterYear],
+    ['finExpQuarterNumSelect', String(FinanceExpenseState.quarterNum)],
+    ['finExpSemesterYearSelect', FinanceExpenseState.semesterYear],
+    ['finExpSemesterNumSelect', String(FinanceExpenseState.semesterNum)],
+    ['finExpYearOnlySelect', FinanceExpenseState.yearVal]
+  ];
+  mapPairs.forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  });
+}
+
+function populateExpenseModalPeriodDropdowns() {
+  const mType = document.getElementById('finExpModalPeriodTypeSelect');
+  const mVal = document.getElementById('finExpModalPeriodValSelect');
+  const mYear = document.getElementById('finExpModalYearSelect');
+  const st = FinanceExpenseState;
+
+  if (mType) mType.value = st.periodType;
+
+  if (mVal) {
+    if (st.periodType === 'month') {
+      mVal.style.display = 'inline-block';
+      const monthsKh = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+      const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      mVal.innerHTML = monthsEn.map((en, i) => {
+        const mm = String(i + 1).padStart(2, '0');
+        return `<option value="${mm}">${mm} - ${en} (${monthsKh[i]})</option>`;
+      }).join('');
+      mVal.value = st.monthNum;
+    } else if (st.periodType === 'quarter') {
+      mVal.style.display = 'inline-block';
+      mVal.innerHTML = [1, 2, 3, 4].map(q => `<option value="${q}">Q${q} - ត្រីមាសទី ${toKhmerDigits(q)}</option>`).join('');
+      mVal.value = String(st.quarterNum);
+    } else if (st.periodType === 'semester') {
+      mVal.style.display = 'inline-block';
+      mVal.innerHTML = `
+        <option value="1">Semester 1 (ឆមាសទី ១ Jan–Jun)</option>
+        <option value="2">Semester 2 (ឆមាសទី ២ Jul–Dec)</option>
+      `;
+      mVal.value = String(st.semesterNum);
+    } else {
+      mVal.style.display = 'none';
+      mVal.innerHTML = '';
+    }
+  }
+
+  if (mYear) {
+    if (st.periodType === 'month') mYear.value = st.monthYear;
+    else if (st.periodType === 'quarter') mYear.value = st.quarterYear;
+    else if (st.periodType === 'semester') mYear.value = st.semesterYear;
+    else mYear.value = st.yearVal;
+  }
+}
+
+function captureExpenseModalSnapshot() {
+  return {
+    periodType: FinanceExpenseState.periodType,
+    monthYear: FinanceExpenseState.monthYear,
+    monthNum: FinanceExpenseState.monthNum,
+    quarterYear: FinanceExpenseState.quarterYear,
+    quarterNum: FinanceExpenseState.quarterNum,
+    semesterYear: FinanceExpenseState.semesterYear,
+    semesterNum: FinanceExpenseState.semesterNum,
+    yearVal: FinanceExpenseState.yearVal,
+    draftOpeningOverride: FinanceExpenseState.draftOpeningOverride,
+    draftRevChecks: { ...FinanceExpenseState.draftRevChecks },
+    draftExpenses39: { ...FinanceExpenseState.draftExpenses39 },
+    hasUnsavedDraft: FinanceExpenseState.hasUnsavedDraft,
+    loadedPeriodKey: FinanceExpenseState.loadedPeriodKey
+  };
+}
+
+window.openFinanceExpenseEntryModal = function(focusKey = null) {
+  initFinanceExpenseModule();
+  loadCurrentPeriodDraftIntoState(false);
+
+  if (!FinanceExpenseState.entryModalOpen) {
+    FinanceExpenseState.modalSnapshot = captureExpenseModalSnapshot();
+  }
+  FinanceExpenseState.entryModalOpen = true;
+
+  populateExpenseModalPeriodDropdowns();
+  const periodKey = getActiveExpensePeriodKey();
+  const report = computeFinanceExpenseReport(periodKey, 0, true);
+  renderFinanceExpenseModalUI(report, true);
+
+  const modal = document.getElementById('financeExpenseEntryModal');
+  if (modal) modal.classList.add('open');
+
+  const targetId = `finExpInput_${focusKey || 'medicine'}`;
+  const focusEl = document.getElementById(targetId);
+  if (focusEl) {
+    setTimeout(() => focusEl.focus(), 160);
+  }
+};
+
+window.openFinanceExpenseNewEntry = function() {
+  openFinanceExpenseEntryModal('medicine');
+};
+
+window.closeFinanceExpenseEntryModal = function(discardChanges = true) {
+  const modal = document.getElementById('financeExpenseEntryModal');
+  if (modal) modal.classList.remove('open');
+  FinanceExpenseState.entryModalOpen = false;
+
+  if (discardChanges && FinanceExpenseState.modalSnapshot && (FinanceExpenseState.hasUnsavedDraft || getActiveExpensePeriodKey() !== FinanceExpenseState.modalSnapshot.loadedPeriodKey)) {
+    const snap = FinanceExpenseState.modalSnapshot;
+    FinanceExpenseState.periodType = snap.periodType;
+    FinanceExpenseState.monthYear = snap.monthYear;
+    FinanceExpenseState.monthNum = snap.monthNum;
+    FinanceExpenseState.quarterYear = snap.quarterYear;
+    FinanceExpenseState.quarterNum = snap.quarterNum;
+    FinanceExpenseState.semesterYear = snap.semesterYear;
+    FinanceExpenseState.semesterNum = snap.semesterNum;
+    FinanceExpenseState.yearVal = snap.yearVal;
+    FinanceExpenseState.draftOpeningOverride = snap.draftOpeningOverride;
+    FinanceExpenseState.draftRevChecks = { ...snap.draftRevChecks };
+    FinanceExpenseState.draftExpenses39 = { ...snap.draftExpenses39 };
+    FinanceExpenseState.hasUnsavedDraft = snap.hasUnsavedDraft;
+    FinanceExpenseState.loadedPeriodKey = snap.loadedPeriodKey;
+    syncToolbarSelectorsFromExpenseState();
+    renderFinanceExpenseView();
+  }
+  FinanceExpenseState.modalSnapshot = null;
+};
+
+window.saveAndCloseFinanceExpenseEntry = function() {
+  FinanceExpenseState.modalSnapshot = null;
+  saveFinanceExpenseRecord();
+  closeFinanceExpenseEntryModal(false);
+};
 
 function loadCurrentPeriodDraftIntoState(force = false) {
   const periodKey = getActiveExpensePeriodKey();
@@ -713,6 +904,7 @@ function renderFinanceExpenseView() {
   const periodKey = getActiveExpensePeriodKey();
   const report = computeFinanceExpenseReport(periodKey, 0, true);
 
+  populateExpenseModalPeriodDropdowns();
   renderFinanceExpenseHeaderAndKPIs(report);
   renderFinanceExpenseOpeningBar(report);
   renderFinanceExpenseRevenueSync(report);
@@ -847,28 +1039,19 @@ function renderFinanceExpenseStatutoryBlock(report) {
   setTxt('finExpStatCombinedTotal', `${formatKHR(s.statutoryTotal)} KHR`);
 }
 
-function renderFinanceExpense39Inputs(report, syncInputValues = false) {
-  if (syncInputValues) {
-    report.lines39.forEach(line => {
-      const el = document.getElementById(`finExpInput_${line.key}`);
-      if (el && document.activeElement !== el) {
-        el.value = formatKHR(line.amount);
-      }
-    });
-  }
-
-  const subEl = document.getElementById('finExp39Subtotal');
+function render39CapIndicators(report, ids) {
+  const subEl = document.getElementById(ids.subtotalElId);
   if (subEl) subEl.textContent = `${formatKHR(report.subtotal39)} KHR`;
 
-  const ceilingEl = document.getElementById('finExp39CeilingDisplay');
-  const barEl = document.getElementById('finExp39ProgressBar');
-  const statusEl = document.getElementById('finExp39BudgetStatus');
+  const ceilingEl = document.getElementById(ids.ceilingElId);
+  const barEl = document.getElementById(ids.barElId);
+  const statusEl = document.getElementById(ids.statusElId);
 
   const cap = report.statutory.ceiling39Pct;
   const utilPct = cap > 0 ? Math.min(100, (report.subtotal39 / cap) * 100) : (report.subtotal39 > 0 ? 100 : 0);
 
   if (ceilingEl) {
-    ceilingEl.textContent = `39% Revenue Ceiling: ${formatKHR(cap)} KHR`;
+    ceilingEl.textContent = `${ids.ceilingPrefix || '39% Revenue Ceiling'}: ${formatKHR(cap)} KHR`;
   }
   if (barEl) {
     barEl.style.width = `${utilPct.toFixed(1)}%`;
@@ -891,6 +1074,95 @@ function renderFinanceExpense39Inputs(report, syncInputValues = false) {
       statusEl.innerHTML = `<span class="badge bg-danger-subtle text-danger border border-danger">Over Budget by ${formatKHR(Math.abs(report.closingBalance))} KHR</span>`;
     }
   }
+}
+
+function renderFinanceExpense39PreviewTable(report) {
+  const tbody = document.getElementById('finExp39PreviewBody');
+  const periodBadge = document.getElementById('finExp39PeriodBadge');
+  if (periodBadge) {
+    periodBadge.innerHTML = `<span class="badge bg-light text-primary border">${report.labels.shortEn}</span>`;
+  }
+  if (!tbody) return;
+
+  const editTitle = typeof t === 'function' ? t('actionEdit') : 'Edit';
+  tbody.innerHTML = report.lines39.map(line => {
+    const hasVal = line.amount > 0;
+    const sharePct = report.subtotal39 > 0 && hasVal
+      ? `${((line.amount / report.subtotal39) * 100).toFixed(1)}%`
+      : '-';
+    return `
+      <tr class="${hasVal ? 'fin-row-active' : 'fin-row-empty'}" onclick="openFinanceExpenseEntryModal('${line.key}')" title="Click to edit ${line.nameEn}">
+        <td class="text-center fw-semibold">${line.no}</td>
+        <td>
+          <div class="fw-semibold text-dark" style="line-height:1.3;">${line.nameKh}</div>
+          <div class="text-muted" style="font-size:11px;">${line.nameEn}</div>
+        </td>
+        <td class="text-end font-monospace small">${sharePct}</td>
+        <td class="text-end font-monospace ${hasVal ? 'fw-bold text-dark' : ''}">${formatKHRCell(line.amount)}</td>
+        <td class="text-center" onclick="event.stopPropagation()">
+          <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="openFinanceExpenseEntryModal('${line.key}')" title="${editTitle} ${line.nameEn}">
+            <span class="material-symbols-outlined" style="font-size:14px;">edit</span>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderFinanceExpenseModalUI(report, syncInputValues = false) {
+  if (syncInputValues) {
+    report.lines39.forEach(line => {
+      const el = document.getElementById(`finExpInput_${line.key}`);
+      if (el && document.activeElement !== el) {
+        el.value = formatKHR(line.amount);
+      }
+    });
+  }
+
+  const badgeEl = document.getElementById('finExpModalStatusBadge');
+  if (badgeEl) {
+    if (report.sourceMode === 'saved') {
+      badgeEl.innerHTML = `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning">Updating (${report.labels.shortEn})</span>`;
+    } else if (report.sourceMode === 'rolled_up') {
+      badgeEl.innerHTML = `<span class="badge bg-info-subtle text-info-emphasis border border-info">Rolled Up (${report.labels.shortEn})</span>`;
+    } else {
+      badgeEl.innerHTML = `<span class="badge bg-success-subtle text-success border border-success">New Entry (${report.labels.shortEn})</span>`;
+    }
+  }
+
+  render39CapIndicators(report, {
+    ceilingElId: 'finExpModalCeilingDisplay',
+    barElId: 'finExpModalProgressBar',
+    statusElId: 'finExpModalBudgetStatus',
+    subtotalElId: 'finExpModal39Subtotal',
+    ceilingPrefix: '39% Cap'
+  });
+
+  const mTotExp = document.getElementById('finExpModalTotalExpense');
+  if (mTotExp) mTotExp.textContent = `${formatKHR(report.totalExpenditure)} KHR`;
+
+  const mBal = document.getElementById('finExpModalClosingBalance');
+  if (mBal) {
+    mBal.textContent = `${formatKHR(report.closingBalance)} KHR`;
+    mBal.className = `fin-exp-balance-amount ${report.closingBalance >= 0 ? 'text-success' : 'text-danger'}`;
+  }
+
+  const mHint = document.getElementById('finExpModalFormulaHint');
+  if (mHint) {
+    mHint.textContent = `Opening (${formatKHR(report.openingBalance)}) + Revenue (${formatKHR(report.revenue.totalRevenue)}) − Expense (${formatKHR(report.totalExpenditure)}) = ${formatKHR(report.closingBalance)} KHR`;
+  }
+}
+
+function renderFinanceExpense39Inputs(report, syncInputValues = false) {
+  renderFinanceExpense39PreviewTable(report);
+  render39CapIndicators(report, {
+    ceilingElId: 'finExp39CeilingDisplay',
+    barElId: 'finExp39ProgressBar',
+    statusElId: 'finExp39BudgetStatus',
+    subtotalElId: 'finExp39Subtotal',
+    ceilingPrefix: '39% Revenue Ceiling'
+  });
+  renderFinanceExpenseModalUI(report, syncInputValues);
 }
 
 function renderFinanceExpenseTotalsFooter(report) {

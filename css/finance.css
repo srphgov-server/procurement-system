@@ -638,6 +638,7 @@
   body.printing-finance-a4 #requisitionDetailModal,
   body.printing-finance-a4 #financeLedgerModal,
   body.printing-finance-a4 #financeEntryModal,
+  body.printing-finance-a4 #financeExpenseEntryModal,
   body.printing-finance-a4 #financeA4Modal .modal-header,
   body.printing-finance-a4 #financeA4Modal .modal-footer,
   body.printing-finance-a4 #toastContainer {
@@ -890,5 +891,36 @@
   .fin-exp-39-row .fin-currency-input-box {
     grid-column: 1 / -1;
   }
+}
+
+/* 39% Operational Spending Popup Modal & Live Preview Table */
+#financeExpenseEntryModal .modal-container {
+  max-width: 920px;
+}
+
+#financeExpenseEntryModal .modal-body {
+  padding: 18px 22px !important;
+}
+
+.fin-exp-modal-context-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #f8fbfe;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid var(--d365-primary);
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.fin-exp-39-preview-table tbody tr {
+  cursor: pointer;
+}
+
+.fin-exp-39-preview-table tbody tr:hover {
+  background-color: #eff6fc;
 }
 
