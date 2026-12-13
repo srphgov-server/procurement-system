@@ -1192,7 +1192,7 @@ function renderFinancePreviewTable() {
       ].join(' ').trim();
 
       return `
-        <tr class="${rowClasses}" onclick="onFinanceTableRowClick(${r.no})" style="cursor:pointer;" title="Click to load/edit Service ${r.code}">
+        <tr class="${rowClasses}">
           <td class="text-center fw-semibold">${r.no}</td>
           <td>
             <div class="fw-semibold text-dark" style="line-height:1.3;">${r.nameKh}</div>
@@ -1204,17 +1204,12 @@ function renderFinancePreviewTable() {
           <td class="text-end font-monospace ${kpi === 'direct_acleda' ? 'fin-col-highlight' : ''}">${formatKHRCell(r.acleda)}</td>
           <td class="text-end font-monospace ${kpi === 'exempted' ? 'fin-col-highlight' : ''}">${formatKHRCell(r.exempted)}</td>
           <td class="text-end font-monospace fw-bold fin-total-col">${formatKHRCell(r.total1to5)}</td>
-          <td class="text-center" onclick="event.stopPropagation()">
-            <div class="btn-group btn-group-sm">
-              <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="loadServiceIntoEntryForm(${r.no})" title="Edit / Add Entry">
-                <span class="material-symbols-outlined" style="font-size:14px;">edit</span>
+          <td class="text-center">
+            ${r.entryCount > 0 ? `
+              <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="openFinanceServiceLedger(${r.no})" title="View Dated Transactions (${r.entryCount})">
+                <span class="material-symbols-outlined" style="font-size:14px;">list_alt</span>
               </button>
-              ${r.entryCount > 0 ? `
-                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="openFinanceServiceLedger(${r.no})" title="View Dated Transactions (${r.entryCount})">
-                  <span class="material-symbols-outlined" style="font-size:14px;">list_alt</span>
-                </button>
-              ` : ''}
-            </div>
+            ` : '<span class="text-muted small">-</span>'}
           </td>
         </tr>
       `;

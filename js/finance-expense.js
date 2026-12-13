@@ -1084,14 +1084,13 @@ function renderFinanceExpense39PreviewTable(report) {
   }
   if (!tbody) return;
 
-  const editTitle = typeof t === 'function' ? t('actionEdit') : 'Edit';
   tbody.innerHTML = report.lines39.map(line => {
     const hasVal = line.amount > 0;
     const sharePct = report.subtotal39 > 0 && hasVal
       ? `${((line.amount / report.subtotal39) * 100).toFixed(1)}%`
       : '-';
     return `
-      <tr class="${hasVal ? 'fin-row-active' : 'fin-row-empty'}" onclick="openFinanceExpenseEntryModal('${line.key}')" title="Click to edit ${line.nameEn}">
+      <tr class="${hasVal ? 'fin-row-active' : 'fin-row-empty'}">
         <td class="text-center fw-semibold">${line.no}</td>
         <td>
           <div class="fw-semibold text-dark" style="line-height:1.3;">${line.nameKh}</div>
@@ -1099,11 +1098,6 @@ function renderFinanceExpense39PreviewTable(report) {
         </td>
         <td class="text-end font-monospace small">${sharePct}</td>
         <td class="text-end font-monospace ${hasVal ? 'fw-bold text-dark' : ''}">${formatKHRCell(line.amount)}</td>
-        <td class="text-center" onclick="event.stopPropagation()">
-          <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="openFinanceExpenseEntryModal('${line.key}')" title="${editTitle} ${line.nameEn}">
-            <span class="material-symbols-outlined" style="font-size:14px;">edit</span>
-          </button>
-        </td>
       </tr>
     `;
   }).join('');

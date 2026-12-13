@@ -917,10 +917,6 @@
 }
 
 .fin-exp-39-preview-table tbody tr {
-  cursor: pointer;
-}
-
-.fin-exp-39-preview-table tbody tr:hover {
-  background-color: #eff6fc;
+  cursor: default;
 }
 
