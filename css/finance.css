@@ -984,4 +984,80 @@
   line-height: 1.25;
 }
 
+/* Interactive Category Rate Tabs inside Auto-Synced Revenue Card */
+.fin-exp-rev-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: #f3f2f1;
+  border: 1px solid var(--d365-border);
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.fin-exp-rev-tab {
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--d365-text-secondary);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fin-exp-rev-tab:hover {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--d365-text-primary);
+}
+
+.fin-exp-rev-tab.active {
+  background: var(--d365-primary);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 120, 212, 0.28);
+}
+
+.fin-exp-row-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #005a9e;
+  background: #eff6fc;
+  border: 1px solid #b3d6f2;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.fin-exp-row-tab-btn:hover {
+  background: #deecf9;
+  border-color: var(--d365-primary);
+}
+
+.fin-exp-rate-pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #f8fbfe;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid var(--d365-primary);
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.fin-exp-rate-split-table th,
+.fin-exp-rate-split-table td {
+  padding: 8px 10px;
+}
+
+
 

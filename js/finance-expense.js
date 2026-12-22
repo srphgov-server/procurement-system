@@ -110,6 +110,7 @@ const FinanceExpenseState = {
   draftExpenses39: createEmptyExpense39Map(),
   hasUnsavedDraft: false,
   includeRevenueAnnexInPrint: false,
+  revenueRateTab: 'all', // 'all' | 'direct' | 'nssf' | 'hef' | 'other'
   loadedPeriodKey: null,
   entryModalOpen: false,
   modalSnapshot: null,
@@ -1028,7 +1029,29 @@ function renderFinanceExpenseOpeningBadgeOnly(report) {
   }
 }
 
+function applyFinanceExpenseRevenueTabUI() {
+  const validTabs = ['all', 'direct', 'nssf', 'hef', 'other'];
+  const activeTab = validTabs.includes(FinanceExpenseState.revenueRateTab) ? FinanceExpenseState.revenueRateTab : 'all';
+  FinanceExpenseState.revenueRateTab = activeTab;
+
+  document.querySelectorAll('.fin-exp-rev-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-rev-tab') === activeTab);
+  });
+
+  validTabs.forEach(tabKey => {
+    const pane = document.getElementById(`finExpRevPane_${tabKey}`);
+    if (pane) pane.style.display = tabKey === activeTab ? 'block' : 'none';
+  });
+}
+
+window.setFinanceExpenseRevenueTab = function(tabKey) {
+  FinanceExpenseState.revenueRateTab = tabKey || 'all';
+  applyFinanceExpenseRevenueTabUI();
+};
+
 function renderFinanceExpenseRevenueSync(report) {
+  applyFinanceExpenseRevenueTabUI();
+
   const map = {
     direct: report.revenue.directAcleda,
     nssf: report.revenue.nssf,
@@ -1040,11 +1063,22 @@ function renderFinanceExpenseRevenueSync(report) {
     if (valEl) valEl.textContent = formatKHR(val);
     const cb = document.getElementById(`finExpRevCheck_${k}`);
     if (cb) cb.checked = Boolean(report.revChecks[k]);
+    const verifiedBadgeHtml = report.revChecks[k]
+      ? '<span class="text-success fw-bold" title="Verified by accountant">✓</span>'
+      : '<span class="text-muted small">Verify</span>';
     const badgeEl = document.getElementById(`finExpRevVerifiedBadge_${k}`);
-    if (badgeEl) {
-      badgeEl.innerHTML = report.revChecks[k]
-        ? '<span class="text-success fw-bold" title="Verified by accountant">✓</span>'
-        : '<span class="text-muted small">Verify</span>';
+    if (badgeEl) badgeEl.innerHTML = verifiedBadgeHtml;
+
+    const formattedTotal = `${formatKHR(val)} KHR`;
+    const tabTopTotal = document.getElementById(`finExpRevTabTotal_${k}`);
+    if (tabTopTotal) tabTopTotal.textContent = formattedTotal;
+    const tabFootTotal = document.getElementById(`finExpRevTabFooterTotal_${k}`);
+    if (tabFootTotal) tabFootTotal.textContent = formattedTotal;
+    const tabStatus = document.getElementById(`finExpRevTabStatus_${k}`);
+    if (tabStatus) {
+      tabStatus.innerHTML = report.revChecks[k]
+        ? '<span class="badge bg-success-subtle text-success border border-success-subtle">✓ Verified</span>'
+        : '<span class="badge bg-light text-secondary border">Unverified</span>';
     }
   });
 
