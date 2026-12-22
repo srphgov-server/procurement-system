@@ -1414,7 +1414,7 @@
                   <tr>
                     <th style="width:34px;">#</th>
                     <th>ប្រភពចំណូល (Revenue Item)</th>
-                    <th class="text-end" style="width:135px;">ចំនួន (KHR)</th>
+                  <th class="text-end" style="width:140px;">ចំនួនសរុប (KHR)</th>
                     <th class="text-center" style="width:65px;">✓</th>
                   </tr>
                 </thead>
@@ -1424,6 +1424,11 @@
                     <td>
                       <div class="fw-semibold">ចំណូលពីសេវាបង់ផ្ទាល់</div>
                       <div class="text-muted small">Direct Patient + ACLEDA (Col 3 + Col 4)</div>
+                      <div class="fin-exp-rate-list">
+                        <span class="fin-rate-chip fin-rate-60"><span class="fin-rate-pct">60%:</span> <span class="fin-rate-val" id="finExpRevRate_direct_60">0</span></span>
+                        <span class="fin-rate-chip fin-rate-39"><span class="fin-rate-pct">39%:</span> <span class="fin-rate-val" id="finExpRevRate_direct_39">0</span></span>
+                        <span class="fin-rate-chip fin-rate-treas"><span class="fin-rate-pct">1%:</span> <span class="fin-rate-val" id="finExpRevRate_direct_1">0</span></span>
+                      </div>
                     </td>
                     <td class="text-end font-monospace fw-bold" id="finExpRevVal_direct">0</td>
                     <td class="text-center">
@@ -1438,6 +1443,10 @@
                     <td>
                       <div class="fw-semibold">ចំណូលរំពឹងទុកពី បសស</div>
                       <div class="text-muted small">Expected NSSF (Col 1)</div>
+                      <div class="fin-exp-rate-list">
+                        <span class="fin-rate-chip fin-rate-60"><span class="fin-rate-pct">60%:</span> <span class="fin-rate-val" id="finExpRevRate_nssf_60">0</span></span>
+                        <span class="fin-rate-chip fin-rate-39"><span class="fin-rate-pct">40%:</span> <span class="fin-rate-val" id="finExpRevRate_nssf_40">0</span></span>
+                      </div>
                     </td>
                     <td class="text-end font-monospace fw-bold" id="finExpRevVal_nssf">0</td>
                     <td class="text-center">
@@ -1452,6 +1461,11 @@
                     <td>
                       <div class="fw-semibold">ចំណូលរំពឹងទុកពី មូលនិធិសមធម៌</div>
                       <div class="text-muted small">Expected HEF (Col 2)</div>
+                      <div class="fin-exp-rate-list">
+                        <span class="fin-rate-chip fin-rate-60"><span class="fin-rate-pct">60%:</span> <span class="fin-rate-val" id="finExpRevRate_hef_60">0</span></span>
+                        <span class="fin-rate-chip fin-rate-39"><span class="fin-rate-pct">39%:</span> <span class="fin-rate-val" id="finExpRevRate_hef_39">0</span></span>
+                        <span class="fin-rate-chip fin-rate-treas"><span class="fin-rate-pct">1%:</span> <span class="fin-rate-val" id="finExpRevRate_hef_1">0</span></span>
+                      </div>
                     </td>
                     <td class="text-end font-monospace fw-bold" id="finExpRevVal_hef">0</td>
                     <td class="text-center">
@@ -1466,6 +1480,10 @@
                     <td>
                       <div class="fw-semibold">ចំណូលផ្សេងៗ</div>
                       <div class="text-muted small">Other Revenue (Row 36 / Other)</div>
+                      <div class="fin-exp-rate-list">
+                        <span class="fin-rate-chip fin-rate-treas"><span class="fin-rate-pct">75%:</span> <span class="fin-rate-val" id="finExpRevRate_other_75">0</span></span>
+                        <span class="fin-rate-chip fin-rate-60"><span class="fin-rate-pct">25%:</span> <span class="fin-rate-val" id="finExpRevRate_other_25">0</span></span>
+                      </div>
                     </td>
                     <td class="text-end font-monospace fw-bold" id="finExpRevVal_other">0</td>
                     <td class="text-center">
@@ -1479,7 +1497,10 @@
                 <tfoot>
                   <tr class="fin-exp-subtotal-row">
                     <td></td>
-                    <td class="fw-bold">សរុបចំណូល (Total Revenue 1–4)</td>
+                    <td>
+                      <div class="fw-bold">សរុបចំណូល (Total Revenue 1–4)</div>
+                      <div class="fin-exp-formula-hint font-monospace" id="finExpRevPoolSummary"></div>
+                    </td>
                     <td class="text-end font-monospace text-primary fw-bold" id="finExpRevTotal" colspan="2">0 KHR</td>
                   </tr>
                 </tfoot>
@@ -1506,37 +1527,61 @@
                 </thead>
                 <tbody>
                   <tr class="fin-exp-stat-group">
-                    <td>ការចំណាយខ្ទង់ ៦០% (60% Allocation Block)</td>
+                    <td>
+                      <div>ការចំណាយខ្ទង់ ៦០% (60% Allocation Block)</div>
+                      <div class="fin-exp-formula-hint font-monospace" id="finExpStat60Formula">Direct 60% + NSSF 60% + HEF 60% + Other 25%</div>
+                    </td>
                     <td class="text-end font-monospace" id="finExpStat60Total">0</td>
                   </tr>
                   <tr>
-                    <td class="ps-4">• ៦០% សម្រាប់ឧបត្ថម្ភបុគ្គលិក <span class="text-muted small">(Staff Incentive)</span></td>
+                    <td class="ps-4">
+                      <div>• ៦០% សម្រាប់ឧបត្ថម្ភបុគ្គលិក <span class="text-muted small">(Staff Incentive)</span></div>
+                      <div class="fin-exp-formula-hint" id="finExpStatStaff60Hint"></div>
+                    </td>
                     <td class="text-end font-monospace" id="finExpStatStaff60">0</td>
                   </tr>
                   <tr>
-                    <td class="ps-4">• ២% សម្រាប់មន្ទីរសុខាភិបាល <span class="text-muted small">(Provincial Health Dept)</span></td>
+                    <td class="ps-4">
+                      <div>• ២% សម្រាប់មន្ទីរសុខាភិបាល <span class="text-muted small">(Provincial Health Dept)</span></div>
+                      <div class="fin-exp-formula-hint" id="finExpStatPhd2Hint"></div>
+                    </td>
                     <td class="text-end font-monospace" id="finExpStatPhd2">0</td>
                   </tr>
                   <tr>
-                    <td class="ps-4">• 25% ពីចំណូលផ្សេងៗ <span class="text-muted small">(60% of 25% Other Rev)</span></td>
+                    <td class="ps-4">
+                      <div>• 25% ពីចំណូលផ្សេងៗ <span class="text-muted small">(Other Revenue 25%)</span></div>
+                      <div class="fin-exp-formula-hint" id="finExpStatOther25Hint"></div>
+                    </td>
                     <td class="text-end font-monospace" id="finExpStatOther25">0</td>
                   </tr>
                   <tr class="fin-exp-stat-group">
-                    <td>ការបង់ចូលថវិកាជាតិ (National Treasury Contribution)</td>
+                    <td>
+                      <div>ការបង់ចូលថវិកាជាតិ (National Treasury Contribution)</div>
+                      <div class="fin-exp-formula-hint font-monospace" id="finExpStatTreasFormula">Direct 1% + HEF 1% + Other 75%</div>
+                    </td>
                     <td class="text-end font-monospace" id="finExpStatTreasTotal">0</td>
                   </tr>
                   <tr>
-                    <td class="ps-4">1. ១% សម្រាប់បង់ចូលថវិកាជាតិ <span class="text-muted small">(Direct + NSSF)</span></td>
+                    <td class="ps-4">
+                      <div>1. ១% សម្រាប់បង់ចូលថវិកាជាតិ <span class="text-muted small">(Direct 1% + HEF 1%)</span></div>
+                      <div class="fin-exp-formula-hint font-monospace" id="finExpStatTreas1Formula"></div>
+                    </td>
                     <td class="text-end font-monospace" id="finExpStatTreas1">0</td>
                   </tr>
                   <tr>
-                    <td class="ps-4">2. ៧៥% សម្រាប់បង់ចូលថវិកាជាតិ <span class="text-muted small">(75% Other Rev)</span></td>
+                    <td class="ps-4">
+                      <div>2. ៧៥% សម្រាប់បង់ចូលថវិកាជាតិ <span class="text-muted small">(Other Revenue 75%)</span></div>
+                      <div class="fin-exp-formula-hint font-monospace" id="finExpStatTreas75Formula"></div>
+                    </td>
                     <td class="text-end font-monospace" id="finExpStatTreas75">0</td>
                   </tr>
                 </tbody>
                 <tfoot>
                   <tr class="fin-exp-subtotal-row">
-                    <td class="fw-bold">សរុបខ្ទង់ ៦០% &amp; ថវិកាជាតិ</td>
+                    <td>
+                      <div class="fw-bold">សរុបខ្ទង់ ៦០% &amp; ថវិកាជាតិ</div>
+                      <div class="fin-exp-formula-hint font-monospace" id="finExpStatCombinedHint"></div>
+                    </td>
                     <td class="text-end font-monospace text-dark fw-bold" id="finExpStatCombinedTotal">0 KHR</td>
                   </tr>
                 </tfoot>
@@ -1560,6 +1605,7 @@
           </div>
 
           <div class="fin-exp-card-body">
+            <div class="small text-secondary mb-2 font-monospace" id="finExp39CeilingBreakdown" style="font-size:11.5px;"></div>
             <!-- Live 39% Budget Ceiling Progress Bar -->
             <div class="progress mb-3" style="height: 8px; background:#e2e8f0;">
               <div id="finExp39ProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>

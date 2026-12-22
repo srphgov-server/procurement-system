@@ -265,26 +265,55 @@ function computeSyncedRevenueForPeriod(periodKey) {
 }
 
 function computeStatutoryAllocations(rev) {
-  const directPlusNssf = rev.directAcleda + rev.nssf;
-  const serviceFeeRev = directPlusNssf + rev.hef;
+  const direct = rev.directAcleda;
+  const nssf = rev.nssf;
+  const hef = rev.hef;
+  const other = rev.otherRevenue;
 
-  // 60% Allocation Block (98% Staff Incentive + 2% PHD rounded up to 100 KHR + 60% of retained 25% Other Revenue)
-  const pool60 = Math.round(serviceFeeRev * 0.60);
-  const phd2 = pool60 > 0 ? Math.ceil((pool60 * 0.02) / 100) * 100 : 0;
+  // Separated rates per revenue category (exact integer KHR reconciliation per category):
+  // 1. Direct Patient + ACLEDA (Col 3 + Col 4): 60%, 39%, 1%
+  const direct60 = Math.round(direct * 0.60);
+  const direct1 = Math.round(direct * 0.01);
+  const direct39 = direct - direct60 - direct1;
+
+  // 2. Expected NSSF (Col 1): 60%, 40%
+  const nssf60 = Math.round(nssf * 0.60);
+  const nssf40 = nssf - nssf60;
+
+  // 3. Expected HEF (Col 2): 60%, 39%, 1%
+  const hef60 = Math.round(hef * 0.60);
+  const hef1 = Math.round(hef * 0.01);
+  const hef39 = hef - hef60 - hef1;
+
+  // 4. Other Revenue (Row 36): 75%, 25%
+  const other75 = Math.round(other * 0.75);
+  const other25 = other - other75;
+
+  // 60% Allocation Block = Direct 60% + NSSF 60% + HEF 60% + Other 25%
+  const pool60 = direct60 + nssf60 + hef60;
+  const phd2 = Math.round(pool60 * 0.02);
   const staff60 = pool60 - phd2;
-  const other25Share = Math.round(rev.otherRevenue * 0.25 * 0.60);
+  const other25Share = other25;
   const block60Total = staff60 + phd2 + other25Share;
 
-  // National Treasury Contribution (1% of Direct + NSSF rounded to 1,000 KHR + 75% of Other Revenue)
-  const treasury1 = directPlusNssf > 0 ? Math.round(((directPlusNssf * 0.01) / 1000)) * 1000 : 0;
-  const treasury75 = Math.round(rev.otherRevenue * 0.75);
+  // National Treasury Contribution = Direct 1% + HEF 1% + Other 75%
+  const treasury1 = direct1 + hef1;
+  const treasury75 = other75;
   const treasuryTotal = treasury1 + treasury75;
 
   const statutoryTotal = block60Total + treasuryTotal;
-  const ceiling39Pct = Math.round(rev.totalRevenue * 0.39);
+
+  // Operational Service Quality Ceiling = Direct 39% + NSSF 40% + HEF 39%
+  const ceiling39Pct = direct39 + nssf40 + hef39;
   const residualAfterStatutory = rev.totalRevenue - statutoryTotal;
 
   return {
+    rates: {
+      direct: { total: direct, r60: direct60, r39: direct39, r1: direct1 },
+      nssf:   { total: nssf,   r60: nssf60,   r40: nssf40 },
+      hef:    { total: hef,    r60: hef60,    r39: hef39,    r1: hef1 },
+      other:  { total: other,  r75: other75,  r25: other25 }
+    },
     pool60,
     staff60,
     phd2,
@@ -962,7 +991,7 @@ function renderFinanceExpenseHeaderAndKPIs(report) {
   const kpi39Sub = document.getElementById('finExpKpi39Sub');
   if (kpi39Sub) {
     const pct = report.revenue.totalRevenue > 0 ? ((report.subtotal39 / report.revenue.totalRevenue) * 100).toFixed(1) : '0.0';
-    kpi39Sub.textContent = `${pct}% of revenue (39% Cap: ${formatKHR(report.statutory.ceiling39Pct)})`;
+    kpi39Sub.textContent = `${pct}% of revenue (39%/40% Cap: ${formatKHR(report.statutory.ceiling39Pct)})`;
   }
 
   const kpiBalEl = document.getElementById('finExpKpiBalance');
@@ -1019,24 +1048,55 @@ function renderFinanceExpenseRevenueSync(report) {
     }
   });
 
+  const s = report.statutory;
+  const r = s.rates;
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = typeof val === 'number' ? formatKHR(val) : val;
+  };
+  setTxt('finExpRevRate_direct_60', r.direct.r60);
+  setTxt('finExpRevRate_direct_39', r.direct.r39);
+  setTxt('finExpRevRate_direct_1', r.direct.r1);
+  setTxt('finExpRevRate_nssf_60', r.nssf.r60);
+  setTxt('finExpRevRate_nssf_40', r.nssf.r40);
+  setTxt('finExpRevRate_hef_60', r.hef.r60);
+  setTxt('finExpRevRate_hef_39', r.hef.r39);
+  setTxt('finExpRevRate_hef_1', r.hef.r1);
+  setTxt('finExpRevRate_other_75', r.other.r75);
+  setTxt('finExpRevRate_other_25', r.other.r25);
+  setTxt(
+    'finExpRevPoolSummary',
+    `60%+25%: ${formatKHR(s.block60Total)} | 39%+40%: ${formatKHR(s.ceiling39Pct)} | 1%+75%: ${formatKHR(s.treasuryTotal)}`
+  );
+
   const totalEl = document.getElementById('finExpRevTotal');
   if (totalEl) totalEl.textContent = `${formatKHR(report.revenue.totalRevenue)} KHR`;
 }
 
 function renderFinanceExpenseStatutoryBlock(report) {
   const s = report.statutory;
+  const r = s.rates;
   const setTxt = (id, val) => {
     const el = document.getElementById(id);
-    if (el) el.textContent = formatKHR(val);
+    if (el) el.textContent = typeof val === 'number' ? formatKHR(val) : val;
   };
   setTxt('finExpStat60Total', s.block60Total);
+  setTxt('finExpStat60Formula', `Direct 60% (${formatKHR(r.direct.r60)}) + NSSF 60% (${formatKHR(r.nssf.r60)}) + HEF 60% (${formatKHR(r.hef.r60)}) + Other 25% (${formatKHR(r.other.r25)})`);
   setTxt('finExpStatStaff60', s.staff60);
+  setTxt('finExpStatStaff60Hint', `98% of 60% Pool (${formatKHR(s.pool60)})`);
   setTxt('finExpStatPhd2', s.phd2);
+  setTxt('finExpStatPhd2Hint', `2% of 60% Pool (${formatKHR(s.pool60)})`);
   setTxt('finExpStatOther25', s.other25Share);
+  setTxt('finExpStatOther25Hint', `From Category 4 Other 25% (${formatKHR(r.other.r25)})`);
+
   setTxt('finExpStatTreasTotal', s.treasuryTotal);
+  setTxt('finExpStatTreasFormula', `Direct 1% (${formatKHR(r.direct.r1)}) + HEF 1% (${formatKHR(r.hef.r1)}) + Other 75% (${formatKHR(r.other.r75)})`);
   setTxt('finExpStatTreas1', s.treasury1);
+  setTxt('finExpStatTreas1Formula', `${formatKHR(r.direct.r1)} + ${formatKHR(r.hef.r1)}`);
   setTxt('finExpStatTreas75', s.treasury75);
+  setTxt('finExpStatTreas75Formula', `From Category 4 Other 75% (${formatKHR(r.other.r75)})`);
   setTxt('finExpStatCombinedTotal', `${formatKHR(s.statutoryTotal)} KHR`);
+  setTxt('finExpStatCombinedHint', `60% Block (${formatKHR(s.block60Total)}) + Treasury (${formatKHR(s.treasuryTotal)})`);
 }
 
 function render39CapIndicators(report, ids) {
@@ -1047,11 +1107,20 @@ function render39CapIndicators(report, ids) {
   const barEl = document.getElementById(ids.barElId);
   const statusEl = document.getElementById(ids.statusElId);
 
-  const cap = report.statutory.ceiling39Pct;
+  const s = report.statutory;
+  const r = s.rates;
+  const cap = s.ceiling39Pct;
   const utilPct = cap > 0 ? Math.min(100, (report.subtotal39 / cap) * 100) : (report.subtotal39 > 0 ? 100 : 0);
 
+  if (ids.breakdownElId) {
+    const bdEl = document.getElementById(ids.breakdownElId);
+    if (bdEl) {
+      bdEl.textContent = `Operational Pool = Direct 39% (${formatKHR(r.direct.r39)}) + NSSF 40% (${formatKHR(r.nssf.r40)}) + HEF 39% (${formatKHR(r.hef.r39)}) = ${formatKHR(cap)} KHR`;
+    }
+  }
+
   if (ceilingEl) {
-    ceilingEl.textContent = `${ids.ceilingPrefix || '39% Revenue Ceiling'}: ${formatKHR(cap)} KHR`;
+    ceilingEl.textContent = `${ids.ceilingPrefix || '39%/40% Op. Ceiling'}: ${formatKHR(cap)} KHR`;
   }
   if (barEl) {
     barEl.style.width = `${utilPct.toFixed(1)}%`;
@@ -1067,9 +1136,9 @@ function render39CapIndicators(report, ids) {
     if (report.revenue.totalRevenue === 0 && report.subtotal39 === 0) {
       statusEl.innerHTML = `<span class="badge bg-secondary-subtle text-secondary border">No revenue recorded for ${report.labels.shortEn} yet</span>`;
     } else if (report.remaining39Budget >= 0) {
-      statusEl.innerHTML = `<span class="badge bg-success-subtle text-success border border-success-subtle">Within 39% Cap • Remaining: ${formatKHR(report.remaining39Budget)} KHR</span>`;
+      statusEl.innerHTML = `<span class="badge bg-success-subtle text-success border border-success-subtle">Within 39%/40% Cap • Remaining: ${formatKHR(report.remaining39Budget)} KHR</span>`;
     } else if (report.closingBalance >= 0) {
-      statusEl.innerHTML = `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning">+${formatKHR(Math.abs(report.remaining39Budget))} over 39% revenue cap (Covered by Opening Balance)</span>`;
+      statusEl.innerHTML = `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning">+${formatKHR(Math.abs(report.remaining39Budget))} over 39%/40% ceiling (Covered by Opening Balance)</span>`;
     } else {
       statusEl.innerHTML = `<span class="badge bg-danger-subtle text-danger border border-danger">Over Budget by ${formatKHR(Math.abs(report.closingBalance))} KHR</span>`;
     }
@@ -1135,7 +1204,7 @@ function renderFinanceExpenseModalUI(report, syncInputValues = false) {
     barElId: 'finExpModalProgressBar',
     statusElId: 'finExpModalBudgetStatus',
     subtotalElId: 'finExpModal39Subtotal',
-    ceilingPrefix: '39% Cap'
+    ceilingPrefix: '39%/40% Cap'
   });
 
   const mTotExp = document.getElementById('finExpModalTotalExpense');
@@ -1156,11 +1225,12 @@ function renderFinanceExpenseModalUI(report, syncInputValues = false) {
 function renderFinanceExpense39Inputs(report, syncInputValues = false) {
   renderFinanceExpense39PreviewTable(report);
   render39CapIndicators(report, {
+    breakdownElId: 'finExp39CeilingBreakdown',
     ceilingElId: 'finExp39CeilingDisplay',
     barElId: 'finExp39ProgressBar',
     statusElId: 'finExp39BudgetStatus',
     subtotalElId: 'finExp39Subtotal',
-    ceilingPrefix: '39% Revenue Ceiling'
+    ceilingPrefix: '39%/40% Op. Ceiling'
   });
   renderFinanceExpenseModalUI(report, syncInputValues);
 }
@@ -1334,18 +1404,18 @@ window.exportFinanceExpenseToCSV = function() {
   ].join(',') + '\n';
 
   csv += row('', 'សមតុល្យដើមគ្រា', 'Opening Balance', '', '', r.openingBalance);
-  csv += row('1', 'ចំណូលពីសេវាបង់ផ្ទាល់', 'Direct Patient + ACLEDA', r.revenue.directAcleda, '', '');
-  csv += row('2', 'ចំណូលរំពឹងទុកពី បសស', 'Expected NSSF', r.revenue.nssf, '', '');
-  csv += row('3', 'ចំណូលរំពឹងទុកពី មូលនិធិសមធម៌', 'Expected HEF', r.revenue.hef, '', '');
-  csv += row('4', 'ចំណូលផ្សេងៗ', 'Other Revenue', r.revenue.otherRevenue, '', '');
+  csv += row('1', 'ចំណូលពីសេវាបង់ផ្ទាល់', `Direct Patient + ACLEDA (60%: ${s.rates.direct.r60} | 39%: ${s.rates.direct.r39} | 1%: ${s.rates.direct.r1})`, r.revenue.directAcleda, '', '');
+  csv += row('2', 'ចំណូលរំពឹងទុកពី បសស', `Expected NSSF (60%: ${s.rates.nssf.r60} | 40%: ${s.rates.nssf.r40})`, r.revenue.nssf, '', '');
+  csv += row('3', 'ចំណូលរំពឹងទុកពី មូលនិធិសមធម៌', `Expected HEF (60%: ${s.rates.hef.r60} | 39%: ${s.rates.hef.r39} | 1%: ${s.rates.hef.r1})`, r.revenue.hef, '', '');
+  csv += row('4', 'ចំណូលផ្សេងៗ', `Other Revenue (75%: ${s.rates.other.r75} | 25%: ${s.rates.other.r25})`, r.revenue.otherRevenue, '', '');
   csv += row('', 'សរុបចំណូល', 'Total Revenue', r.revenue.totalRevenue, '', '');
   csv += row('', 'ការចំណាយខ្ទង់ ៦០%', '60% Allocation Block', '', s.block60Total, '');
-  csv += row('', '៦០% សម្រាប់ឧបត្ថម្ភបុគ្គលិក', '60% Staff Incentive', '', s.staff60, '');
-  csv += row('', '២% សម្រាប់មន្ទីរសុខាភិបាល', '2% Provincial Health Dept', '', s.phd2, '');
-  csv += row('', '25% ពីចំណូលផ្សេងៗ', '25% of Other Revenue (60% Share)', '', s.other25Share, '');
+  csv += row('', '៦០% សម្រាប់ឧបត្ថម្ភបុគ្គលិក', '60% Staff Incentive (98% of 60% Pool)', '', s.staff60, '');
+  csv += row('', '២% សម្រាប់មន្ទីរសុខាភិបាល', '2% Provincial Health Dept (2% of 60% Pool)', '', s.phd2, '');
+  csv += row('', '25% ពីចំណូលផ្សេងៗ', '25% of Other Revenue', '', s.other25Share, '');
   csv += row('', 'ការបង់ចូលថវិកាជាតិ', 'National Treasury Contribution', '', s.treasuryTotal, '');
-  csv += row('1', '១% សម្រាប់បង់ចូលថវិកាជាតិ', '1% National Treasury', '', s.treasury1, '');
-  csv += row('2', '៧៥% សម្រាប់បង់ចូលថវិកាជាតិ', '75% National Treasury (Other Rev)', '', s.treasury75, '');
+  csv += row('1', '១% សម្រាប់បង់ចូលថវិកាជាតិ', '1% National Treasury (Direct 1% + HEF 1%)', '', s.treasury1, '');
+  csv += row('2', '៧៥% សម្រាប់បង់ចូលថវិកាជាតិ', '75% National Treasury (Other Rev 75%)', '', s.treasury75, '');
   csv += row('', '៣៩% សម្រាប់ជំនួយបង្កើនគុណភាពសេវា', '39% Service Quality Improvement', '', r.subtotal39, '');
   r.lines39.forEach(line => {
     csv += row(line.no, line.nameKh, line.nameEn, '', line.amount, '');
@@ -1552,28 +1622,40 @@ window.openFinanceExpenseA4Preview = function() {
           </tr>
           <tr>
             <td class="a4-col-no">1</td>
-            <td class="a4-col-desc">ចំណូលពីសេវាបង់ផ្ទាល់</td>
+            <td class="a4-col-desc">
+              <div>ចំណូលពីសេវាបង់ផ្ទាល់</div>
+              <div class="a4-rate-sub">៦០%: ${formatKHR(s.rates.direct.r60)} | ៣៩%: ${formatKHR(s.rates.direct.r39)} | ១%: ${formatKHR(s.rates.direct.r1)}</div>
+            </td>
             <td class="a4-col-num">${formatKHRCell(r.revenue.directAcleda)}</td>
             <td class="a4-col-num"></td>
             <td class="a4-col-num"></td>
           </tr>
           <tr>
             <td class="a4-col-no">2</td>
-            <td class="a4-col-desc">ចំណូលរំពឹងទុកពី បសស</td>
+            <td class="a4-col-desc">
+              <div>ចំណូលរំពឹងទុកពី បសស</div>
+              <div class="a4-rate-sub">៦០%: ${formatKHR(s.rates.nssf.r60)} | ៤០%: ${formatKHR(s.rates.nssf.r40)}</div>
+            </td>
             <td class="a4-col-num">${formatKHRCell(r.revenue.nssf)}</td>
             <td class="a4-col-num"></td>
             <td class="a4-col-num"></td>
           </tr>
           <tr>
             <td class="a4-col-no">3</td>
-            <td class="a4-col-desc">ចំណូលរំពឹងទុកពី មូលនិធិសមធម៌</td>
+            <td class="a4-col-desc">
+              <div>ចំណូលរំពឹងទុកពី មូលនិធិសមធម៌</div>
+              <div class="a4-rate-sub">៦០%: ${formatKHR(s.rates.hef.r60)} | ៣៩%: ${formatKHR(s.rates.hef.r39)} | ១%: ${formatKHR(s.rates.hef.r1)}</div>
+            </td>
             <td class="a4-col-num">${formatKHRCell(r.revenue.hef)}</td>
             <td class="a4-col-num"></td>
             <td class="a4-col-num"></td>
           </tr>
           <tr>
             <td class="a4-col-no">4</td>
-            <td class="a4-col-desc">ចំណូលផ្សេងៗ</td>
+            <td class="a4-col-desc">
+              <div>ចំណូលផ្សេងៗ</div>
+              <div class="a4-rate-sub">៧៥%: ${formatKHR(s.rates.other.r75)} | ២៥%: ${formatKHR(s.rates.other.r25)}</div>
+            </td>
             <td class="a4-col-num">${formatKHRCell(r.revenue.otherRevenue)}</td>
             <td class="a4-col-num"></td>
             <td class="a4-col-num"></td>

@@ -920,3 +920,68 @@
   cursor: default;
 }
 
+/* Separated Rate Breakdown Chips in Income & Expenditure Synced Revenue & Statutory Cards */
+.fin-exp-rate-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.fin-rate-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+}
+
+.fin-rate-chip.fin-rate-60 {
+  background: #eff6fc;
+  border-color: #b3d6f2;
+  color: #004578;
+}
+
+.fin-rate-chip.fin-rate-39 {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.fin-rate-chip.fin-rate-treas {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.fin-rate-pct {
+  font-weight: 700;
+}
+
+.fin-rate-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+}
+
+.fin-exp-formula-hint {
+  font-size: 11px;
+  color: #475569;
+  font-weight: 400;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.a4-rate-sub {
+  font-size: 9px;
+  color: #334155;
+  font-weight: 400;
+  margin-top: 1px;
+  line-height: 1.25;
+}
+
+
